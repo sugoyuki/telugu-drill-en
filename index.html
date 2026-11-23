@@ -1,0 +1,1489 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Telugu Drill"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyARRUGTSm_Rjuz8KikymR8CfEi5yh1kBLE", "authDomain": "telugu-drill.firebaseapp.com", "projectId": "telugu-drill", "storageBucket": "telugu-drill.firebasestorage.app", "messagingSenderId": "663079134392", "appId": "1:663079134392:web:ad45087ff2308fabd0c04d"};</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>window.AUDIO_BASE="https://sugoyuki.github.io/telugu-audio/";</script>
+</head><body>
+<title>Telugu Drill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* 白い地に青を主役1色。正解=緑、まちがい=赤、XP・連続日数=黄。レッスンは全画面カード＋下の大きなボタン */
+:root{
+  --bg:#ffffff; --surface:#f4f6fa; --card:#ffffff; --ink:#111827; --sub:#6b7280; --line:#e5e7eb; --line2:#d1d5db;
+  --primary:#2cb34a; --primary-dark:#1f8f39; --primary-soft:#e6f7ea; --sky:#1cb0f6; --sky-dark:#1287c2; --sky-soft:#e3f5fe; --on-primary:#ffffff;
+  --gold:#ffb800; --gold-dark:#d99a00; --gold-soft:#fff6d6;
+  --ok:#16a34a; --ok-dark:#11803a; --ok-soft:#dcfce7; --bad:#e5383b; --bad-dark:#b8282b; --bad-soft:#fee2e2;
+  --g-v:#1d6bff; --g-t:#ea7a00; --g-p:#16a34a; --g-c:#8b3ff0; --g-q:#0891b2; --g-n:#e5383b; --g-h:#a16207; --g-m:#db2777;
+  --p1:#0ea5e9; --p2:#22c55e; --p3:#1d6bff; --p4:#8b5cf6; --p5:#f97316;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  --f-te:"Noto Sans Telugu","Kohinoor Telugu","Telugu Sangam MN",sans-serif;
+  --f-ro:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b0f17; --surface:#141a24; --card:#161d29; --ink:#f3f4f6; --sub:#9ca3af; --line:#253041; --line2:#334155;
+  --primary:#3ccf5c; --primary-dark:#279c42; --primary-soft:#123620; --sky:#38bdf8; --sky-dark:#1a8fc7; --sky-soft:#10283a; --on-primary:#ffffff;
+  --gold:#ffc53d; --gold-dark:#d9a21f; --gold-soft:#3a2f12;
+  --ok:#34d073; --ok-dark:#22a85a; --ok-soft:#0f2e1c; --bad:#ff5c5f; --bad-dark:#d94043; --bad-soft:#3a1517;
+  --g-v:#6ea2ff; --g-t:#ffa24a; --g-p:#4ade80; --g-c:#b794ff; --g-q:#38c6e0; --g-n:#ff6b6e; --g-h:#e6b24a; --g-m:#f472b6;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0f17; --surface:#141a24; --card:#161d29; --ink:#f3f4f6; --sub:#9ca3af; --line:#253041; --line2:#334155;
+  --primary:#3ccf5c; --primary-dark:#279c42; --primary-soft:#123620; --sky:#38bdf8; --sky-dark:#1a8fc7; --sky-soft:#10283a; --on-primary:#ffffff;
+  --gold:#ffc53d; --gold-dark:#d9a21f; --gold-soft:#3a2f12;
+  --ok:#34d073; --ok-dark:#22a85a; --ok-soft:#0f2e1c; --bad:#ff5c5f; --bad-dark:#d94043; --bad-soft:#3a1517;
+  --g-v:#6ea2ff; --g-t:#ffa24a; --g-p:#4ade80; --g-c:#b794ff; --g-q:#38c6e0; --g-n:#ff6b6e; --g-h:#e6b24a; --g-m:#f472b6;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-weight:400;font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.te{font-family:var(--f-te);font-weight:500}
+.ro{font-family:var(--f-ro);color:var(--sub);font-size:.82em;letter-spacing:.01em}
+.g-v{color:var(--g-v)}.g-t{color:var(--g-t)}.g-p{color:var(--g-p)}.g-c{color:var(--g-c)}.g-q{color:var(--g-q)}.g-n{color:var(--g-n)}.g-h{color:var(--g-h)}.g-m{color:var(--g-m)}
+.te [class^="g-"]{font-weight:700}
+body.no-ro .ro{display:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:600px;margin:0 auto}
+.view{flex:1;overflow-y:auto;padding:8px max(20px,env(safe-area-inset-right,0px)) 32px max(20px,env(safe-area-inset-left,0px))}
+.muted{color:var(--sub);font-size:15px}
+
+/* 上のバー */
+.top{display:flex;align-items:center;gap:18px;padding:10px max(20px,env(safe-area-inset-right,0px)) 10px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.chip{display:flex;align-items:center;gap:6px;font-weight:800;font-family:var(--f-ro);font-size:17px}
+.chip .muted{font-size:13px;font-weight:600}
+.flame{width:24px;height:24px}
+.ring{width:28px;height:28px}
+.top .grow{flex:1}
+.iconbtn{background:none;border:0;padding:6px;border-radius:12px;color:var(--sub);min-width:44px;min-height:44px;display:grid;place-items:center}
+.iconbtn svg{width:26px;height:26px;display:block}
+.robtn{border:2px solid var(--line);border-radius:10px;padding:2px 8px;font-family:var(--f-ro);font-weight:800;font-size:13px;color:var(--sub);background:var(--bg)}
+.robtn.on{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+
+/* 下のタブ */
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;background:none;border:0;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--sub);position:relative}
+.tabs button svg{width:27px;height:27px}
+.tabs button.on{color:var(--primary)}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;font-family:var(--f-ro);font-weight:800;line-height:18px}
+
+/* ボタン（立体） */
+.btn{border:0;border-radius:16px;padding:15px 18px;font-weight:800;font-size:17px;letter-spacing:.02em;background:var(--primary);color:var(--on-primary);box-shadow:0 4px 0 var(--primary-dark);min-height:52px;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--primary-dark)}
+.btn.white{background:#fff;color:var(--primary);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn.ghost{background:var(--bg);color:var(--primary);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{background:var(--line);color:var(--sub);box-shadow:none}
+.pill{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:9px 14px;font-size:15px;font-weight:700;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+
+/* ホーム：今のユニットの帯と、道のように並ぶレッスン */
+.banner{border-radius:20px;padding:18px 18px 16px;color:#fff;display:flex;flex-direction:column;gap:4px;margin:12px 0 6px;position:relative;overflow:hidden}
+.banner .eyebrow{font-size:13px;font-weight:800;opacity:.9;letter-spacing:.04em}
+.banner b{font-size:22px;line-height:1.35}
+.banner small{font-size:14px;opacity:.92}
+.banner .actions{display:flex;gap:10px;margin-top:12px}
+.banner .actions .btn{flex:1}
+.path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px 0 10px}
+.node{width:76px;height:70px;border-radius:50%;border:0;display:grid;place-items:center;font-weight:900;font-size:22px;font-family:var(--f-ro);background:var(--line);color:var(--sub);box-shadow:0 7px 0 var(--line2);position:relative}
+.node svg{width:30px;height:30px}
+.node.done{background:var(--gold);color:#fff;box-shadow:0 7px 0 var(--gold-dark)}
+.node.next{background:var(--primary);color:#fff;box-shadow:0 7px 0 var(--primary-dark)}
+.node.next::after{content:"Start";position:absolute;top:-34px;background:var(--bg);color:var(--primary);border:2px solid var(--line);border-radius:12px;padding:2px 10px;font-size:13px;font-family:var(--f-ui);font-weight:800;white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.node .cap{position:absolute;bottom:-26px;font-size:12px;color:var(--sub);white-space:nowrap;font-family:var(--f-ui);font-weight:700}
+.unitbar{display:flex;gap:10px;margin:18px 0 8px}
+.unitbar .pill{flex:1;text-align:center}
+.sec{margin:26px 0 10px;font-weight:800;font-size:14px;color:var(--sub);letter-spacing:.04em}
+.ulist{display:flex;flex-direction:column;gap:10px}
+.urow{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--bg);text-align:left;width:100%;box-shadow:0 3px 0 var(--line)}
+.urow.cur{border-color:var(--primary)}
+.unit-no{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;color:#fff;font-family:var(--f-ro);flex:none;font-size:18px}
+.unit-t{flex:1;min-width:0}
+.unit-t b{display:block;font-size:16px;line-height:1.35}
+.unit-t small{color:var(--sub);font-size:13px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:4px}
+
+/* 一覧・カード */
+h1.vt{font-size:26px;margin:14px 0 14px;font-weight:800}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.card > b{font-size:17px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{border:2px solid var(--line);border-radius:18px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:26px;font-family:var(--f-ro);font-variant-numeric:tabular-nums;font-weight:800}
+.stat small{color:var(--sub);font-size:12px;font-weight:700}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .te{font-size:22px}
+.li small{color:var(--sub);display:block;font-size:14px}
+.spk{border:0;background:var(--sky-soft);color:var(--sky);border-radius:14px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.spk svg{width:24px;height:24px}
+.seg{display:flex;background:var(--surface);border-radius:14px;padding:4px;margin-bottom:14px;gap:4px}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:11px;font-weight:800;font-size:15px;color:var(--sub)}
+.seg button.on{background:var(--bg);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.deck{display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.deck .num{font-family:var(--f-ro);font-weight:800;width:70px;font-size:14px;color:var(--sub);line-height:1.3}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}
+.dots i{width:7px;height:7px;border-radius:2px;background:var(--line)}
+.dots i.k1{background:#bcd2ff}.dots i.k2{background:#77a5ff}.dots i.k3{background:var(--primary)}
+
+/* レッスン画面 */
+.sess{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:20;max-width:600px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
+.sess-top{display:flex;align-items:center;gap:12px;padding:10px max(20px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
+.sbar{flex:1;height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .35s;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.sbody{flex:1;overflow-y:auto;padding:14px max(20px,env(safe-area-inset-right,0px)) 18px max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+.qtitle{font-weight:800;font-size:22px;line-height:1.4}
+.qhint{color:var(--sub);font-size:15px}
+.prompt{display:flex;align-items:center;gap:14px;padding:6px 0}
+.prompt .te{font-size:34px;line-height:1.35}
+.prompt .ro{font-size:16px}
+.prompt-ja{font-size:22px;font-weight:700;line-height:1.5;padding:4px 0}
+.bigspk{width:96px;height:96px;border-radius:28px;border:0;background:var(--sky);color:#fff;display:grid;place-items:center;box-shadow:0 6px 0 var(--sky-dark);flex:none}
+.bigspk svg{width:40px;height:40px}
+.slow{width:56px;height:56px;border-radius:18px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--sky);box-shadow:0 4px 0 var(--line)}
+.slow svg{width:28px;height:28px}
+.listen-c{display:flex;gap:16px;align-items:center;justify-content:center;padding:20px 0}
+.opts{display:grid;gap:12px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:14px 16px;text-align:left;box-shadow:0 4px 0 var(--line);display:flex;gap:12px;align-items:center;min-height:60px;font-size:18px;font-weight:600}
+.opt .k{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-family:var(--f-ro);color:var(--sub);flex:none;font-weight:800}
+.opt .te{font-size:23px}
+.opt.sel{border-color:var(--sky);background:var(--sky-soft);box-shadow:0 4px 0 var(--sky)}
+.opt.sel .k{border-color:var(--sky);color:var(--sky)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft);box-shadow:0 4px 0 var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft);box-shadow:0 4px 0 var(--bad)}
+.answer-area{min-height:124px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;padding:10px 0;
+  background:repeating-linear-gradient(transparent 0 60px,var(--line) 60px 62px)}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:8px}
+.tile{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.tile .te{font-size:22px}
+.tile .ro{font-size:12px}
+.tile.used{background:var(--line);box-shadow:none;border-color:var(--line)}
+.tile.used *{visibility:hidden}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pairs .opt{justify-content:center;text-align:center;min-height:70px;font-size:16px}
+.pairs .opt.gone{opacity:.25;pointer-events:none;box-shadow:none;transition:opacity .3s}
+.intro{border:2px solid var(--line);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.intro .te{font-size:52px;line-height:1.3}
+.intro .ro{font-size:20px}
+.intro .ja{font-size:24px;font-weight:800}
+.intro .note{font-size:14px;color:var(--sub)}
+.newtag{align-self:flex-start;background:var(--gold-soft);color:var(--gold-dark);font-weight:800;font-size:13px;border-radius:10px;padding:4px 10px}
+.exbox{border-top:2px solid var(--line);padding-top:14px;width:100%;display:flex;gap:12px;align-items:center;text-align:left}
+.exbox .te{font-size:22px}
+.gloss{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.gloss>span{display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--sub)}
+.gloss>span .te{font-size:26px;color:var(--ink)}
+.dlg{display:flex;flex-direction:column;gap:12px}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;border:2px solid var(--line);cursor:pointer}
+.bub.me{align-self:flex-end;background:var(--primary-soft);border-color:var(--primary-soft)}
+.bub .who{font-size:12px;color:var(--sub);font-weight:700}
+.bub .te{font-size:21px}
+.bub .ja{font-size:14px;color:var(--sub)}
+.selfgrade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reveal{border:2px solid var(--line);border-radius:18px;padding:16px}
+.reveal .te{font-size:24px}
+.foot{padding:14px max(20px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));border-top:2px solid var(--line);background:var(--bg)}
+.foot .btn{width:100%}
+.foot.ok{background:var(--ok-soft);border-color:transparent}
+.foot.bad{background:var(--bad-soft);border-color:transparent}
+.fb{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.fb-t{font-weight:900;font-size:22px}
+.foot.ok .fb-t{color:var(--ok-dark)} .foot.bad .fb-t{color:var(--bad-dark)}
+.foot.ok .btn{background:var(--ok);box-shadow:0 4px 0 var(--ok-dark);color:#fff}
+.foot.bad .btn{background:var(--bad);box-shadow:0 4px 0 var(--bad-dark);color:#fff}
+.fb .te{font-size:22px}
+.fb small{display:block;color:var(--ink);font-size:15px}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+.done h2{font-size:28px;margin:0}
+.done .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.done .stat:nth-child(1) b{color:var(--gold-dark)} .done .stat:nth-child(2) b{color:var(--ok)} .done .stat:nth-child(3) b{color:var(--primary)}
+.burst{font-size:60px;line-height:1.2;font-family:var(--f-te);font-weight:700;color:var(--primary)}
+.points{display:flex;flex-direction:column;gap:12px}
+.points .card h3{margin:0 0 8px;font-size:17px}
+.points .card{font-size:16px;line-height:1.8}
+.points .il-ro{font-size:.8em;color:var(--sub);margin-left:3px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.toggle:last-child{border-bottom:0}
+.switch{width:52px;height:32px;border-radius:16px;background:var(--line2);border:0;position:relative;flex:none}
+.switch::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--ok)} .switch.on::after{left:23px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;z-index:50}
+.loading{display:grid;place-items:center;height:100%;color:var(--sub);gap:10px;text-align:center}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .3s}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.node.next::after{animation:none}.sbar i{transition:none}}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+/* ホーム（トピックの丸が道のように並ぶ） */
+.home-bg{background:linear-gradient(180deg,var(--hb1) 0%,var(--hb2) 340px,var(--bg) 900px);margin:-8px calc(-1*max(20px,env(safe-area-inset-right,0px))) 0 calc(-1*max(20px,env(safe-area-inset-left,0px)));padding:0 max(20px,env(safe-area-inset-right,0px)) 120px max(20px,env(safe-area-inset-left,0px))}
+:root{--hb1:#dff7e6;--hb2:#f2fbf4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hb1:#10261a;--hb2:#0d1a13}}
+:root[data-theme="dark"]{--hb1:#10261a;--hb2:#0d1a13}
+.lvhead{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 0 6px;text-align:center}
+.mascot{font-size:64px;line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12))}
+.lvname{font-size:22px;font-weight:800}
+.lvsub{font-size:13px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:12px;padding:3px 12px;border:2px solid var(--line)}
+.trail{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 0}
+.trail .row{display:flex;justify-content:center;gap:56px}
+.topic{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;width:132px;padding:0}
+.topic .ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:46px;position:relative;box-shadow:0 6px 0 rgba(0,0,0,.14);transition:transform .1s}
+.topic:active .ic{transform:translateY(3px)}
+.topic .ic.prog::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--gold) var(--deg),var(--line) 0);-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px);border:0}
+.topic .ic.cur{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 rgba(0,0,0,.14),0 0 0 10px color-mix(in srgb,var(--primary) 22%,transparent)}}
+.topic .ic .crown{position:absolute;right:-6px;bottom:-4px;font-size:24px;background:var(--bg);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.topic .lbl{font-size:14px;font-weight:700;line-height:1.3;text-align:center;color:var(--ink)}
+.topic .lbl small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.partlbl{align-self:center;margin:18px 0 4px;font-size:13px;font-weight:800;color:var(--sub);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:4px 14px}
+.resume{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px));background:var(--bg);border:2px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;align-items:center;gap:12px;padding:10px 12px;z-index:5}
+.resume .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;flex:none}
+.resume .t{flex:1;min-width:0}
+.resume .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume .go{width:52px;height:52px;border-radius:50%;border:0;background:var(--primary);color:#fff;box-shadow:0 4px 0 var(--primary-dark);display:grid;place-items:center;flex:none}
+.resume .go svg{width:26px;height:26px}
+/* 下から出るシート（ユニットのレッスン一覧） */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:600px;border-radius:26px 26px 0 0;padding:10px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));max-height:82vh;overflow-y:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px)}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 12px}
+.sheet-h{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.sheet-h .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;flex:none}
+.sheet-h b{font-size:20px;line-height:1.3;display:block}
+.sheet-h small{color:var(--sub);font-size:13px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--bg);margin-bottom:10px;text-align:left;box-shadow:0 3px 0 var(--line)}
+.lrow .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-family:var(--f-ro);background:var(--line);color:var(--sub);flex:none}
+.lrow.done .n{background:var(--gold);color:#fff}
+.lrow.next{border-color:var(--primary)} .lrow.next .n{background:var(--primary);color:#fff}
+.lrow .t{flex:1;min-width:0}
+.lrow .t b{display:block;font-size:16px}
+.lrow .t small{color:var(--sub);font-size:13px}
+.lrow .n svg{width:22px;height:22px}
+.xppill{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--gold-dark);font-weight:900;border-radius:20px;padding:6px 14px;font-family:var(--f-ro);font-size:18px}
+.donemascot{font-size:96px;line-height:1;animation:pop .4s}
+.perfect{font-size:34px;font-weight:900;color:var(--gold-dark);letter-spacing:.04em}
+
+/* レベル切り替え */
+.lvswitch{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 3px 0 var(--line);display:inline-flex;gap:6px;align-items:center}
+.lvswitch span{color:var(--sub);font-size:14px}
+/* 文法カード */
+.gram{font-size:16px;line-height:1.8;display:flex;flex-direction:column;gap:12px}
+.gram p{margin:0}
+.gram h4{margin:4px 0 0;font-size:16px}
+.gram .gh{margin:14px 0 2px;font-size:18px;border-left:4px solid var(--sky);padding-left:8px}
+.gram .te{font-size:1.1em}
+.gram .il-ro{font-size:.8em;color:var(--sub);margin-left:3px}
+.gpoint{background:var(--gold-soft);border:2px solid var(--gold);border-radius:16px;padding:12px 14px}
+.gpoint b{display:block;margin-bottom:4px}
+.gnote{border-radius:14px;padding:10px 12px;background:var(--surface);font-size:15px}
+.gnote span{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--sky);border-radius:8px;padding:0 8px;margin-right:6px}
+.gnote.n-jp span{background:#1d6bff}.gnote.n-caution span{background:var(--bad)}.gnote.n-culture span{background:#f97316}.gnote.n-tip span{background:var(--ok)}
+.gt-title{font-weight:800;font-size:15px}
+.gtable{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
+.gtable table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+.gtable th{background:var(--surface);padding:8px;text-align:left;font-size:13px;white-space:nowrap}
+.gtable td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
+.gtable .tcell .te{font-size:18px}
+.gtable .tcell[data-say]{cursor:pointer;color:var(--ink)}
+.gtable .tcell[data-say]::after{content:" 🔊";font-size:11px;opacity:.6}
+.gt-note{font-size:13px;color:var(--sub)}
+
+/* HelloChinese 風の追加 */
+.sbar{position:relative;overflow:visible}
+.sbar i{overflow:hidden}
+.sbar.hot i{background:var(--gold)}
+.sbar .combo{position:absolute;left:8px;top:-22px;font-size:13px;font-weight:900;color:var(--gold-dark);white-space:nowrap;text-align:left;min-width:0}
+.sess-top{padding-top:24px}
+.rubyline{display:inline-flex;flex-wrap:wrap;gap:2px 10px;align-items:flex-end}
+ruby.te{font-size:24px;ruby-position:over}
+ruby rt.ro{font-size:12px;color:var(--sub)}
+.fb-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fb-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok);flex:none}
+.foot.bad .fb-ic{background:var(--bad)}
+.fb-ic svg{width:20px;height:20px}
+.fb-head .fb-t{flex:1}
+.fb-btn{border:0;background:none;color:var(--ok-dark);width:40px;height:40px;display:grid;place-items:center;font-size:20px}
+.foot.bad .fb-btn{color:var(--bad-dark)}
+.fb-btn svg{width:24px;height:24px}
+.fb-body{margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.fb-body small{color:var(--sub);font-size:15px}
+.picgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.piccard{flex-direction:column;justify-content:center;gap:4px;min-height:150px;text-align:center}
+.piccard .pe{font-size:56px;line-height:1.1}
+.piccard .te{font-size:24px}
+.piccard .ro{font-size:12px}
+.bigopt{min-height:76px}
+.bigopt .te{font-size:26px}
+.jtile{font-size:17px;font-weight:600;padding:10px 14px}
+.bigspk.sq{width:72px;height:72px;border-radius:22px}
+.bigspk.sq svg{width:34px;height:34px}
+.has-gram .sbody .te [class^="g-"],.has-gram .foot .te [class^="g-"]{text-decoration:underline dotted 2px;text-underline-offset:6px;cursor:help}
+.modal-bg{align-items:center;padding:20px}
+.modal{background:var(--bg);border-radius:24px;max-width:520px;width:100%;max-height:84vh;display:flex;flex-direction:column;padding:20px;gap:14px;animation:pop .25s}
+.modal-h{font-size:20px;font-weight:900;text-align:center;border-bottom:2px solid var(--line);padding-bottom:12px}
+.modal-b{overflow-y:auto}
+
+/* SuperChinese 風の追加 */
+.sbar i{background:linear-gradient(90deg,#ffc53d,#ff8a1f)}
+.btn.orange{background:#ffa62b;box-shadow:0 4px 0 #d9851a;color:#fff}
+.uhead{position:relative;margin:-8px calc(-1*max(20px,env(safe-area-inset-right,0px))) 0 calc(-1*max(20px,env(safe-area-inset-left,0px)));padding:12px max(20px,env(safe-area-inset-right,0px)) 18px max(20px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--uc) 18%,var(--bg));display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.uhead .back{font-size:24px;color:var(--ink);width:100%;justify-content:flex-start;display:flex;padding:0;min-height:36px}
+.uhead-ic{width:96px;height:96px;border-radius:26px;display:grid;place-items:center;font-size:52px;flex:none;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.uhead-t{flex:1;min-width:0}
+.uhead-t b{font-size:20px;line-height:1.35;display:block}
+.uhead-t small{color:var(--sub);font-size:13px;display:block;margin-top:4px}
+.meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.meta span{background:var(--bg);border-radius:10px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--sub)}
+.llist{padding:8px 0 110px}
+.lrow2{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;text-align:left}
+.lrow2 .sq{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:28px;flex:none}
+.lrow2 .t{flex:1;min-width:0}
+.lrow2 .t b{display:block;font-size:17px}
+.lrow2 .t small{display:block;color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-ui),var(--f-te)}
+.lrow2 .pct{color:#f59e0b;font-weight:800;font-family:var(--f-ro)}
+.lrow2 .ok{width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none}
+.lrow2 .ok svg{width:18px;height:18px}
+.lrow2 .go2{color:var(--primary)} .lrow2 .go2 svg{width:24px;height:24px}
+.lrow2.next .t b{color:var(--primary)}
+.fab{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:50%;border:0;background:#ffa62b;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;z-index:6}
+.fab small{font-size:11px;font-weight:800}
+.ihero{height:190px;display:grid;place-items:center;position:relative;flex:none}
+.ihero .iconbtn{position:absolute;left:12px;top:8px;font-size:24px}
+.ihero-e{font-size:110px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.15))}
+.icard{margin:-30px 16px 0;background:var(--bg);border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.1);padding:16px;display:flex;gap:14px;align-items:center;position:relative}
+.icard b{font-size:18px}
+.sq.big{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;flex:none}
+.ibody{flex:1;overflow-y:auto;padding:22px 20px}
+.ilabel{color:#f59e0b;font-weight:800;font-size:18px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipw{background:var(--surface);border-radius:12px;padding:6px 12px;font-size:15px}
+.chipw .te{font-size:18px}
+.ifoot{display:flex;gap:14px;align-items:center;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+.ilink{border:0;background:none;display:flex;flex-direction:column;align-items:center;color:var(--sub);font-size:22px}
+.ilink small{font-size:12px}
+.splash{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:40px 24px;background:color-mix(in srgb,var(--kc) 14%,var(--bg))}
+.splash-card{background:var(--kc);border-radius:22px;padding:26px 22px;display:flex;align-items:center;gap:20px;color:#fff;box-shadow:0 14px 30px color-mix(in srgb,var(--kc) 35%,transparent);animation:pop .35s}
+.sp-ic{width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:46px;flex:none}
+.splash-card small{display:block;font-size:16px;opacity:.9;letter-spacing:.08em}
+.splash-card b{font-size:38px}
+.sp-ja{font-size:22px;color:var(--kc);font-weight:800;padding-left:4px}
+.lp{color:#ffa62b} .lp svg{width:30px;height:30px}
+.combo-pop{align-self:center;color:#f59e0b;font-weight:900;font-size:20px;font-family:var(--f-ro);animation:pop .4s;letter-spacing:.04em}
+.tbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.tbar i{display:block;height:100%;background:#60a5fa;animation:tdown linear forwards;transform-origin:left}
+@keyframes tdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.lbar{width:220px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.lbar i{display:block;height:100%;width:40%;background:#ffa62b;border-radius:3px;animation:lb 1.2s ease-in-out infinite}
+@keyframes lb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* ログイン画面 */
+.login{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#fff4e0 0%,#fff 55%);display:flex;justify-content:center;overflow-y:auto;padding:calc(30px + env(safe-area-inset-top,0px)) 24px 30px}
+.login-in{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.login-art{font-size:88px;line-height:1}
+.login h1{margin:0;font-size:28px}
+.login input{font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.gbtn span{font-family:Arial;font-weight:900;color:#4285f4;font-size:20px}
+.or{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.lg-row{display:flex;gap:10px}
+.ilinkb{background:none;border:0;color:var(--sub);font-size:14px;text-decoration:underline;padding:6px}
+.lg-msg{color:var(--bad);font-size:14px;min-height:1.2em}
+
+/* ===== 仕上げのデザイン（SuperChinese 風：やわらかい影・丸ゴシック・3Dイラスト・街並み） ===== */
+:root{
+  --bg:#f5f6fb; --card:#ffffff; --surface:#eef0f7; --ink:#1f2433; --sub:#7b8194; --line:#e6e8f0; --line2:#d6d9e4;
+  --primary:#ff9a1f; --primary-dark:#e47d00; --primary-soft:#fff2df;
+  --sky:#3ea8f5; --sky-dark:#1f86d1; --sky-soft:#e6f4fe;
+  --shadow:0 8px 24px rgba(40,50,90,.08); --shadow-s:0 3px 10px rgba(40,50,90,.07);
+  --f-ui:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  --hb1:#cfeefc;--hb2:#eaf7fd;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10131b;--card:#1a1f2b;--surface:#222838;--ink:#eef0f6;--sub:#9aa1b5;--line:#2a3142;--line2:#384055;--primary:#ffa53a;--primary-dark:#d9821c;--primary-soft:#3a2a12;--shadow:0 8px 24px rgba(0,0,0,.35);--shadow-s:0 3px 10px rgba(0,0,0,.3);--hb1:#102536;--hb2:#121a26}}
+:root[data-theme="dark"]{--bg:#10131b;--card:#1a1f2b;--surface:#222838;--ink:#eef0f6;--sub:#9aa1b5;--line:#2a3142;--line2:#384055;--primary:#ffa53a;--primary-dark:#d9821c;--primary-soft:#3a2a12;--shadow:0 8px 24px rgba(0,0,0,.35);--shadow-s:0 3px 10px rgba(0,0,0,.3);--hb1:#102536;--hb2:#121a26}
+body{font-family:var(--f-ui);font-weight:500;letter-spacing:.01em}
+img.e3d{width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain;display:inline-block}
+.btn{border-radius:999px;box-shadow:0 6px 14px color-mix(in srgb,var(--primary) 35%,transparent);font-weight:800}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:0 2px 6px color-mix(in srgb,var(--primary) 30%,transparent)}
+.btn.ghost{background:var(--card);border:0;color:var(--ink);box-shadow:var(--shadow-s)}
+.btn.white{background:#fff;color:var(--primary-dark);box-shadow:var(--shadow-s)}
+.btn:disabled{box-shadow:none}
+.card,.stat,.urow,.lrow,.opt,.tile,.intro,.reveal,.pill,.deck,.lvswitch{border:0 !important;box-shadow:var(--shadow-s);background:var(--card)}
+.card{border-radius:22px}
+.pill{border-radius:999px}
+.opt{border-radius:20px;border:2px solid transparent !important}
+.opt.sel{border-color:var(--sky) !important;background:var(--sky-soft);box-shadow:0 0 0 0 transparent}
+.opt.ok{border-color:var(--ok) !important;background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad) !important;background:var(--bad-soft)}
+.tile{border-radius:14px}
+.tile.used{background:var(--surface);box-shadow:none}
+/* 上のバーとタブ */
+.top{border-bottom:0;background:transparent}
+.chip{background:var(--card);border-radius:999px;padding:4px 12px 4px 8px;box-shadow:var(--shadow-s)}
+.robtn{border:0;box-shadow:var(--shadow-s);background:var(--card);border-radius:999px;padding:6px 12px}
+.robtn.on{background:var(--primary-soft);color:var(--primary-dark)}
+.tabs{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:0;border-radius:26px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(40,50,90,.14)}
+.tabs button{border-radius:20px;padding:6px 0 4px}
+.tabs button.on{background:var(--primary-soft);color:var(--primary-dark)}
+#app{background:var(--bg)}
+/* ホームの街並み */
+.home-bg{background:none;position:relative;isolation:isolate}
+.home-bg::before{content:"";position:absolute;inset:0 0 auto 0;height:100%;z-index:-1;background:linear-gradient(180deg,var(--hb1) 0%,var(--hb2) 420px,var(--bg) 1100px)}
+.scene{position:absolute;left:0;right:0;top:120px;height:300px;z-index:-1;opacity:.55;pointer-events:none}
+.scene svg{width:100%;height:100%}
+.lvhead .mascot{font-size:78px}
+.lvswitch{border-radius:999px;padding:8px 18px}
+.lvsub{border:0;box-shadow:var(--shadow-s)}
+.partlbl{border:0;box-shadow:var(--shadow-s);background:var(--card)}
+.trail{position:relative}
+.trail::before{content:"";position:absolute;left:50%;top:40px;bottom:40px;border-left:4px dotted color-mix(in srgb,var(--sky) 45%,transparent);transform:translateX(-50%);z-index:-1}
+.topic .ic{background:#fff !important;box-shadow:0 10px 22px rgba(40,50,90,.14);border:6px solid var(--uc,#fff)}
+.topic .ic img.e3d{width:58px;height:58px}
+.topic .ic.prog::before{inset:-14px}
+.topic .lbl{background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:12px;padding:2px 8px}
+.resume{border:0;box-shadow:0 12px 30px rgba(40,50,90,.16);border-radius:24px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.resume .go{background:var(--primary);box-shadow:0 6px 14px color-mix(in srgb,var(--primary) 35%,transparent)}
+.resume .ic img.e3d,.uhead-ic img.e3d,.sheet-h .ic img.e3d{width:70%;height:70%}
+.ihero-e img.e3d{width:150px;height:150px}
+.lrow2 .sq img.e3d,.sq.big img.e3d{width:60%;height:60%}
+.sp-ic img.e3d{width:60%;height:60%}
+.piccard .pe img.e3d{width:84px;height:84px}
+.donemascot img.e3d{width:150px;height:150px}
+.login-art img.e3d{width:130px;height:130px}
+.mascot img.e3d{width:96px;height:96px}
+.uhead{background:linear-gradient(180deg,color-mix(in srgb,var(--uc) 22%,var(--bg)),var(--bg))}
+.uhead-ic{background:#fff !important;box-shadow:var(--shadow)}
+.lrow2{border-bottom:0;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow-s)}
+.sbar{height:12px;background:var(--surface)}
+.foot{border-top:0;box-shadow:0 -6px 20px rgba(40,50,90,.06)}
+.foot.ok,.foot.bad{border-radius:26px 26px 0 0}
+.sess{background:var(--bg)}
+.newtag{border-radius:999px}
+.bigspk{border-radius:50%;box-shadow:0 8px 18px color-mix(in srgb,var(--sky) 35%,transparent)}
+.slow{border-radius:50%;border:0;box-shadow:var(--shadow-s);background:var(--card)}
+.spk{border-radius:50%}
+.vt{letter-spacing:.02em}
+.gpoint{border:0;background:var(--primary-soft);box-shadow:inset 4px 0 0 var(--primary)}
+.gtable{border:0;box-shadow:var(--shadow-s);background:var(--card)}
+.login{background:linear-gradient(180deg,#cfeefc 0%,#fff6e8 60%,var(--bg) 100%)}
+.login input{border:0;box-shadow:var(--shadow-s)}
+.gbtn{border:0;box-shadow:var(--shadow-s)}
+
+.frow{display:flex;gap:12px;align-items:center}
+.fmain{flex:1;min-width:0}
+.fmain .btn{width:100%}
+.sback{width:56px;height:56px;border-radius:50%;border:0;background:var(--card);color:var(--sub);box-shadow:var(--shadow-s);display:grid;place-items:center;flex:none}
+.sback svg{width:24px;height:24px}
+</style>
+
+<div id="app"><div class="loading"><div style="font-size:84px">🦚</div><div class="lbar"><i></i></div><div class="muted" style="max-width:300px">Telugu is spoken by about 80 million people, the fourth most spoken language in India. Its words end in vowels, earning it the nickname "the Italian of the East".</div></div></div>
+
+<script>
+"use strict";
+/* ============ アイコン ============ */
+const I = {
+  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  turtle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="11" cy="13" rx="7" ry="5"/><path d="M18 12.5h2.5a1.5 1.5 0 0 0 0-3H19M6 17l-1 2M16 17l1 2M4 13H2"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  flame:'<svg class="flame" viewBox="0 0 24 24"><path fill="var(--gold)" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const PART_C = {1:"var(--p1)",2:"var(--p2)",3:"var(--p3)",4:"var(--p4)",5:"var(--p5)"};
+const PART_N = {1:"Part 1  Sounds and script",2:"Part 2  First conversations",3:"Part 3  Verbs",4:"Part 4  Building sentences",5:"Part 5  A week in Hyderabad"};
+
+/* ============ データ ============ */
+let C = null, CLIPS = {};
+async function loadData() {
+  const [c, k] = await Promise.all([fetch("data/course.json").then(r => r.json()), Promise.resolve({})]);
+  C = c; CLIPS = new Proxy({}, { get: (_, id) => (typeof id === "string" && clipSrc(id) && C.items[id]) ? [1] : undefined });
+  C.units = [];
+  C.levels.forEach(L => L.units.forEach((u, i) => {
+    u.level = L.id; u.no = i + 1; C.units.push(u);
+    const all = [...new Set(u.lessons.flatMap(l => l.items))].filter(id => C.items[id]);
+    if (all.length >= 6) u.lessons.push({ id: u.id + "-t", kind: "test", title: "Quiz", items: all });
+  }));
+}
+const levelOf = id => C.levels.find(L => L.id === id) || C.levels[0];
+const curLevel = () => levelOf(S.set.level || 1);
+const item = id => C.items[id];
+
+/* ============ 音声（スプライトを Web Audio で切り出して再生） ============ */
+// 1つの単語・文 = 1つの音声ファイル（切り出しをしないので、押したものが必ず流れる）
+const AUDIO_BASE = window.AUDIO_BASE || "a/";
+function clipSrc(id) {
+  const m = /^([tqw])(\d{4,})(e?)$/.exec(id); if (!m) return null;
+  return AUDIO_BASE + (m[1] === "t" ? "t/" + m[2] : m[1] === "q" ? "q/Q" + m[2] : "w/W" + m[2] + m[3]) + ".m4a";
+}
+const Audio_ = {
+  ctx: null, cur: null, cache: {},
+  ensure() { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); return this.ctx || true; },
+  el(id) { const src = clipSrc(id); if (!src) return null; let a = this.cache[id]; if (!a) { a = new Audio(); a.preload = "auto"; a.src = src; this.cache[id] = a; const keys = Object.keys(this.cache); if (keys.length > 80) delete this.cache[keys[0]]; } return a; },
+  preload(ids) { ids.slice(0, 30).forEach(id => this.el(id)); },
+  play(id, slow) {
+    const a = this.el(id); if (!a) return Promise.resolve(false);
+    if (this.cur && this.cur !== a) { try { this.cur.pause(); } catch (e) {} }
+    try { a.pause(); a.currentTime = 0; } catch (e) {}
+    a.playbackRate = (slow ? 0.72 : 1) * (S.set.rate || 1);
+    try { a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+    this.cur = a;
+    return new Promise(res => {
+      a.onended = () => res(true); a.onerror = () => res(false);
+      const p = a.play(); if (p && p.catch) p.catch(() => res(false));
+    });
+  },
+  tone(kind) {
+    if (!S.set.sfx || !this.ensure()) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.connect(g); g.connect(this.ctx.destination); o.type = "sine";
+    const seq = kind === "ok" ? [[660, 0], [990, .09]] : kind === "done" ? [[523, 0], [659, .1], [784, .2], [1046, .3]] : [[220, 0], [180, .12]];
+    seq.forEach(([f, d]) => o.frequency.setValueAtTime(f, t + d));
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + (kind === "done" ? .55 : .3));
+    o.start(t); o.stop(t + (kind === "done" ? .6 : .32));
+  }
+};
+
+/* ============ 記録（端末内＋claude.ai の自分専用の保存場所） ============ */
+const LS = "telugu-drill-en-v1";
+const S = {
+  set: { ro: true, sfx: true, rate: 1, goal: 30, auto: true },
+  xp: {},          // day -> xp
+  done: {},        // lessonId -> best accuracy
+  srs: {},         // itemId -> [box, due, wrong, seen]
+  miss: {},        // itemId or workbook key -> count
+  wbDone: {},      // chapter -> best
+  last: null,
+};
+let DB = null, UID = null, dirty = new Set(), saveTimer = null;
+function loadLocal() { try { const j = JSON.parse(window.__NATIVE_STATE__ || localStorage.getItem(LS) || "null"); if (j) Object.assign(S, j, { set: Object.assign(S.set, j.set || {}) }); } catch (e) {} }
+function saveLocal() { const j = JSON.stringify(S); try { localStorage.setItem(LS, j); } catch (e) {} try { window.webkit?.messageHandlers?.save?.postMessage(j); } catch (e) {} }
+function bucketOf(id) { const m = /^([a-z])(\d+)/.exec(id); return m ? m[1] + Math.floor(+m[2] / 1000) : "x"; }
+function markSrs(id) { dirty.add("srs-" + bucketOf(id)); }
+function scheduleSave() { S.lastSave = Date.now(); saveLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1500); Cloud.schedule(); }
+async function flush() {
+  if (!DB || !UID) return;
+  const base = "data/users/" + UID + "/";
+  try {
+    await DB.doc(base + "profile").set({ set: S.set, xp: S.xp, done: S.done, miss: S.miss, wbDone: S.wbDone, last: S.last, t: Date.now() });
+    for (const key of [...dirty]) {
+      const b = key.slice(4), part = {};
+      for (const id in S.srs) if (bucketOf(id) === b) part[id] = S.srs[id];
+      await DB.doc(base + key).set({ m: part });
+      dirty.delete(key);
+    }
+  } catch (e) { /* 次回に保存し直す */ }
+}
+async function connectStore() {
+  try {
+    if (!window.claude?.use) return;
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    DB = db; UID = id;
+    const base = "data/users/" + id + "/";
+    const prof = await db.doc(base + "profile").get();
+    if (prof.exists) {
+      const p = prof.data();
+      const remoteT = p.t || 0, localT = S.lastSave || 0;
+      if (remoteT >= localT) {
+        Object.assign(S, { xp: p.xp || {}, done: p.done || {}, miss: p.miss || {}, wbDone: p.wbDone || {}, last: p.last || null });
+        S.set = Object.assign(S.set, p.set || {});
+        const snap = await db.collection("data/users/" + id).get();
+        snap.docs.forEach(d => { if (d.id.startsWith("srs-")) Object.assign(S.srs, d.data().m || {}); });
+        saveLocal(); render();
+      } else { Object.keys(S.srs).forEach(markSrs); flush(); }
+    } else { Object.keys(S.srs).forEach(markSrs); flush(); }
+  } catch (e) { /* 端末内の記録だけで続ける */ }
+}
+
+
+/* ============ クラウド保存（Firebase）：ログイン・同期・毎日のバックアップ ============ */
+const Cloud = {
+  user: null, ready: false, status: "", timer: null, lastBackupDay: null,
+  ok() { return !!(window.FIREBASE_CONFIG && window.firebase && firebase.apps); },
+  init() {
+    if (!this.ok()) return false;
+    if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+    this.auth = firebase.auth(); this.db = firebase.firestore();
+    try { this.db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
+    this.auth.onAuthStateChanged(async u => {
+      if (u && !(await allowedUser(u))) { await this.auth.signOut(); this.user = null; showLogin("This account is not allowed. Please sign in with the registered Google account."); return; }
+      this.user = u; this.ready = true;
+      if (u) { await this.pull(); hideLogin(); } else if (!S.set.guest) showLogin();
+      render();
+    });
+    return true;
+  },
+  ref() { return this.db.collection("users").doc(this.user.uid).collection("apps").doc("en"); },
+  async pull() {
+    try {
+      this.status = "Syncing…";
+      const snap = await this.ref().get();
+      if (snap.exists && snap.data().s) {
+        const remote = JSON.parse(snap.data().s);
+        mergeInto(S, remote);
+      }
+      saveLocal(); await this.push(true);
+      this.status = "Saved";
+    } catch (e) { this.status = "Offline (saving on this device)"; }
+  },
+  async push(force) {
+    if (!this.user) return;
+    try {
+      const body = JSON.stringify(S);
+      await this.ref().set({ s: body, t: firebase.firestore.FieldValue.serverTimestamp(), v: 1, email: this.user.email || "" }, { merge: true });
+      const d = new Date().toISOString().slice(0, 10);
+      if (force || this.lastBackupDay !== d) {
+        await this.ref().collection("backups").doc(d).set({ s: body, t: firebase.firestore.FieldValue.serverTimestamp() });
+        this.lastBackupDay = d;
+      }
+      this.status = "Saved " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) { this.status = "Offline (saved on this device, will upload later)"; }
+  },
+  schedule() { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 3000); },
+};
+const ALLOWED = ["fd1865edde0a93aebc884b0f8cf93c249d572a7f62df65e0b1740dc9a356c86f"];
+async function allowedUser(u) {
+  if (!u.email || !u.emailVerified) return false;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(u.email.trim().toLowerCase()));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  return ALLOWED.includes(hex);
+}
+/* 2つの記録をまとめる：どちらかで進んだ分は失わない */
+/* コースの並びを直したとき、古いレッスンidの記録を新しいidへ移す（1回だけ） */
+const IDV = 3;
+function migrateIds(X) {
+  if (!X || !C || !C.alias || (X.idv || 1) >= IDV) return;
+  const map = C.alias[String(X.idv || 1)] || {};
+  const nd = {};
+  for (const k in X.done || {}) { const t = map[k] || k; nd[t] = Math.max(nd[t] ?? 0, X.done[k]); }
+  X.done = nd; X.idv = IDV;
+}
+function mergeInto(A, B) {
+  if (!B) return;
+  migrateIds(B);
+  for (const d in B.xp || {}) A.xp[d] = Math.max(A.xp[d] || 0, B.xp[d]);
+  for (const k in B.done || {}) A.done[k] = Math.max(A.done[k] ?? 0, B.done[k]);
+  for (const k in B.wbDone || {}) A.wbDone[k] = Math.max(A.wbDone[k] ?? 0, B.wbDone[k]);
+  for (const k in B.miss || {}) A.miss[k] = Math.max(A.miss[k] || 0, B.miss[k]);
+  for (const id in B.srs || {}) { const a = A.srs[id], b = B.srs[id]; if (!a || (b[3] || 0) > (a[3] || 0) || ((b[3] || 0) === (a[3] || 0) && b[1] > a[1])) A.srs[id] = b; }
+  if ((B.lastSave || 0) > (A.lastSave || 0)) { A.set = Object.assign({}, A.set, B.set || {}); }
+  A.lastSave = Math.max(A.lastSave || 0, B.lastSave || 0);
+}
+function showLogin(msg) {
+  if ($("#login")) return;
+  const el = document.createElement("div"); el.id = "login"; el.className = "login";
+  el.innerHTML = `<div class="login-in"><div class="login-art">🦚</div><h1>Telugu Drill</h1><p class="muted">Sign in with the registered Google account to save your progress in the cloud and continue on any device.</p>
+    <button class="gbtn" id="lg-google"><span>G</span>Sign in with Google</button>
+    <div class="lg-msg" id="lg-msg">${esc(msg || "")}</div>
+    <button class="ilinkb" id="lg-guest">Use without signing in (saved on this device only)</button></div>`;
+  document.body.appendChild(el);
+  const m = t => { $("#lg-msg").textContent = t; };
+  const err = e => m(({ "auth/invalid-credential": "Wrong email or password", "auth/wrong-password": "Wrong password", "auth/user-not-found": "This email is not registered", "auth/email-already-in-use": "This email is already registered. Please sign in", "auth/weak-password": "Password must be at least 6 characters", "auth/invalid-email": "Invalid email address", "auth/popup-blocked": "The pop-up was blocked. Please tap again", "auth/network-request-failed": "No connection. Please try again where you have signal" })[e.code] || "Something went wrong (" + e.code + "）");
+  $("#lg-google").onclick = () => { const p = new firebase.auth.GoogleAuthProvider(); Cloud.auth.signInWithPopup(p).catch(e => { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") Cloud.auth.signInWithRedirect(p); else err(e); }); };
+  $("#lg-guest").onclick = () => { S.set.guest = true; saveLocal(); hideLogin(); };
+}
+function hideLogin() { const l = $("#login"); if (l) l.remove(); }
+
+/* ============ 復習の間隔（忘れかけた頃にもう一度） ============ */
+const GAPS = [0, 1, 2, 4, 7, 14, 30, 60, 120];
+function learn(id) { if (!S.srs[id]) { S.srs[id] = [1, today() + 1, 0, 1]; markSrs(id); } }
+function grade(id, ok) {
+  const s = S.srs[id] || [0, today(), 0, 0];
+  if (ok) { s[0] = Math.min(s[0] + 1, GAPS.length - 1); s[1] = today() + GAPS[s[0]]; }
+  else { s[0] = 1; s[1] = today(); s[2]++; S.miss[id] = (S.miss[id] || 0) + 1; }
+  s[3]++; S.srs[id] = s; markSrs(id);
+}
+const dueIds = () => Object.keys(S.srs).filter(id => S.srs[id][1] <= today() && C.items[id]);
+const addXp = n => { const d = today(); S.xp[d] = (S.xp[d] || 0) + n; };
+function streak() {
+  let d = today(), n = 0;
+  if (!(S.xp[d] >= 1)) d--;
+  while ((S.xp[d] || 0) >= 1) { n++; d--; }
+  return n;
+}
+
+/* ============ 共通の部品 ============ */
+const isMe = w => w === "あなた" || w === "You";
+const teH = it => `<span class="te">${it.th}</span>`;
+const rubyH = it => it.tiles ? `<span class="rubyline">${it.tiles.map(t => `<ruby class="te">${t[1]}<rt class="ro">${t[2]}</rt></ruby>`).join(" ")}</span>` : `<span class="te">${it.th}</span><br><span class="ro">${it.rh}</span>`;
+const roH = it => `<span class="ro">${it.rh}</span>`;
+function spkBtn(id, cls = "spk") { return CLIPS[id] ? `<button class="${cls}" data-say="${id}" aria-label="Audio">${I.spk}</button>` : ""; }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-say]"); if (b) { e.stopPropagation(); Audio_.play(b.dataset.say, b.dataset.slow === "1"); }
+});
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+
+/* ============ 問題の作り方 ============ */
+function distractJa(id, pool, n = 3) {
+  const me = item(id), seen = new Set([me.ja]); const out = [];
+  for (const j of shuffle(pool)) { const it = item(j); if (it && it.ja && !seen.has(it.ja) && j !== id) { seen.add(it.ja); out.push(j); if (out.length >= n) break; } }
+  return out;
+}
+function poolFor(id) {
+  const it = item(id);
+  const same = Object.keys(C.items).filter(k => { const x = C.items[k]; return x.k === it.k && x.ja && k[0] === id[0]; });
+  return same;
+}
+let PMAP = null;
+function knownItem(id) {
+  if (S.srs[id]) return true;
+  if (!PMAP) { PMAP = {}; for (const k in C.items) { const p = C.items[k].p; if (p) (PMAP[p] = PMAP[p] || []).push(k); } }
+  return (PMAP[item(id).p] || []).some(j => S.srs[j]);
+}
+function makeExercises(ids, { introNew = true } = {}) {
+  const ex = [];
+  const words = ids.filter(id => ["w", "c", "v"].includes(item(id).k));
+  const sents = ids.filter(id => ["s", "d"].includes(item(id).k));
+  const wpool = id => words.length >= 4 ? words : poolFor(id);
+  for (const id of words) {
+    const isNew = !knownItem(id), pool = wpool(id);
+    if (introNew && isNew) ex.push({ t: "intro", id });
+    const r = Math.random();
+    ex.push({ t: item(id).em && r < .35 ? "pic" : r < .65 ? "mcq" : "listen", id, pool });
+  }
+  if (words.length >= 4) ex.push({ t: Math.random() < .5 ? "pairs" : "lpairs", ids: pick(words, Math.min(4, words.length)) });
+  for (const id of words) if (Math.random() < .5) ex.push({ t: "rev", id, pool: wpool(id) });
+  for (const id of sents) {
+    const it = item(id);
+    if (introNew && !knownItem(id) && it.tiles) ex.push({ t: "sintro", id });
+    const sp = sents.length >= 4 ? sents : poolFor(id);
+    if (it.tiles && it.tiles.length >= 2 && it.tiles.length <= 10) {
+      const r = Math.random();
+      ex.push({ t: r < .3 ? "tja" : r < .55 ? "build" : r < .75 ? "lbuild" : "srev", id, pool: sp });
+    } else ex.push({ t: Math.random() < .5 ? "smcq" : "srev", id, pool: sp });
+  }
+  // 新出の紹介は前、練習は少し混ぜる
+  const intros = ex.filter(e => e.t === "intro" || e.t === "sintro");
+  const rest = ex.filter(e => e.t !== "intro" && e.t !== "sintro");
+  const out = []; let ri = 0;
+  intros.forEach((e, i) => { out.push(e); if (i % 2 === 1 && ri < rest.length) out.push(rest[ri++]); });
+  return out.concat(shuffle(rest.slice(ri)));
+}
+function reviewExercises(ids) {
+  return shuffle(ids).map(id => {
+    const it = item(id);
+    const r = Math.random();
+    if (it.k === "s" || it.k === "d") return it.tiles && it.tiles.length <= 10 ? { t: r < .3 ? "tja" : r < .6 ? "build" : r < .8 ? "lbuild" : "srev", id, pool: poolFor(id) } : { t: r < .5 ? "smcq" : "srev", id, pool: poolFor(id) };
+    return { t: it.em && r < .3 ? "pic" : r < .55 ? "mcq" : r < .8 ? "listen" : "rev", id, pool: poolFor(id) };
+  });
+}
+function workbookExercises(ch) {
+  const qs = C.wb[ch].qs;
+  return qs.map((q, i) => ({ t: "wb", q, key: ch + ":" + i, ch }));
+}
+
+/* ============ 画面 ============ */
+let tab = "home";
+function render() {
+  if (!C) return;
+  document.body.classList.toggle("no-ro", !S.set.ro);
+  const xpT = S.xp[today()] || 0, g = S.set.goal, pct = Math.min(1, xpT / g);
+  const due = dueIds().length;
+  const ring = `<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct * 94.2).toFixed(1)} 94.2" transform="rotate(-90 18 18)"/></svg>`;
+  $("#app").innerHTML = `
+  <div class="top"><div class="chip">${I.flame}${streak()}</div><div class="chip">${ring}${xpT}<span class="muted">/${g} XP</span></div><div class="grow"></div>
+    <button class="robtn ${S.set.ro ? "on" : ""}" id="b-ro" aria-label="Show romanization">abc</button></div>
+  <div class="view" id="v"></div>
+  <nav class="tabs">
+    ${[["home", "Learn", I.home], ["review", "Review", I.rev], ["words", "Words", I.book], ["drill", "Workbook", I.pen], ["me", "Progress", I.me]].map(([k, n, ic]) =>
+      `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${ic}${k === "review" && due ? `<span class="badge">${due}</span>` : ""}${n}</button>`).join("")}
+  </nav>`;
+  $("#b-ro").onclick = () => { S.set.ro = !S.set.ro; scheduleSave(); render(); };
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); $("#v").scrollTop = 0; });
+  ({ home: vHome, review: vReview, words: vWords, drill: vDrill, me: vMe })[tab]($("#v"));
+}
+
+function unitProgress(u) { const ls = u.lessons; const n = ls.filter(l => S.done[l.id] != null).length; return [n, ls.length]; }
+function nextLesson(level) {
+  const units = level ? levelOf(level).units : C.units;
+  for (const u of units) for (const l of u.lessons) if (S.done[l.id] == null) return [u, l];
+  return null;
+}
+const U_COLOR = ["#58cc02","#ff6fa3","#ffc800","#a977f8","#1cb0f6","#ff9600","#2bd2c9","#ff4b4b"];
+const uColor = u => U_COLOR[(u.no - 1) % U_COLOR.length];
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+const KIND = { grammar: ["📖", "Grammar"], words: ["🔤", "Words"], sents: ["💬", "Sentences"], dialogue: ["🗣️", "Dialogue"], test: ["📝", "Quiz"] };
+const KIND_C = { words: "#ffa62b", grammar: "#8b7cf6", sents: "#38bdf8", dialogue: "#34d399", test: "#60a5fa" };
+const KIND_SPLASH = { words: ["Vocabulary", "padālu", "పదాలు"], grammar: ["Grammar", "vyākaraṇaṁ", "వ్యాకరణం"], sents: ["Sentences", "vākyālu", "వాక్యాలు"], dialogue: ["Dialogue", "saṁbhāṣaṇa", "సంభాషణ"], test: ["Quiz", "parīkṣa", "పరీక్ష"] };
+const lessonMin = l => l.kind === "test" ? "3-5" : l.kind === "grammar" ? "4-7" : l.kind === "dialogue" ? "3-5" : "4-6";
+const lessonXp = l => l.kind === "test" ? 15 : 10 + Math.min(10, l.items.length);
+function lessonName(u, l) { const same = u.lessons.filter(x => x.kind === l.kind); return KIND[l.kind][1] + (same.length > 1 && l.kind !== "test" ? " " + (same.indexOf(l) + 1) : ""); }
+function lessonSub(l) {
+  if (l.kind === "words") return l.items.slice(0, 5).map(id => item(id)).filter(Boolean).map(it => `${it.p} (${(it.rh || "").replace(/<[^>]+>/g, "")})`).join(", ") + (l.items.length > 5 ? " …" : "");
+  if (l.kind === "grammar") return l.title || "";
+  if (l.kind === "dialogue") return l.title || "";
+  if (l.kind === "test") return "Lock in what you learned (15 seconds per question)";
+  return (l.title ? l.title + "  " : "") + l.items.length + " sentences";
+}
+function unitOpenLesson(u) { return u.lessons.find(l => S.done[l.id] == null); }
+function vHome(v) {
+  const L = curLevel(), nx = nextLesson(L.id);
+  const curU = nx ? nx[0] : null;
+  const totalL = L.units.reduce((a, u) => a + u.lessons.length, 0), doneL = L.units.reduce((a, u) => a + unitProgress(u)[0], 0);
+  let h = `<div class="home-bg"><div class="scene" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+  <g fill="#ffffff" opacity=".9"><ellipse cx="70" cy="50" rx="34" ry="12"/><ellipse cx="92" cy="44" rx="22" ry="12"/><ellipse cx="320" cy="80" rx="40" ry="12"/><ellipse cx="345" cy="72" rx="22" ry="11"/></g>
+  <path d="M0 230 Q60 170 120 205 T250 190 T400 210 V300 H0Z" fill="#9fd3ee"/>
+  <g fill="#7cc0e4"><rect x="20" y="168" width="14" height="40"/><path d="M18 168 L27 150 L36 168Z"/><rect x="60" y="180" width="70" height="26"/><path d="M60 180 h70 l-8 -12 h-54z"/></g>
+  <g fill="#5aaedb" transform="translate(240 92)">
+    <rect x="0" y="40" width="10" height="120" rx="2"/><rect x="90" y="40" width="10" height="120" rx="2"/>
+    <circle cx="5" cy="36" r="9"/><circle cx="95" cy="36" r="9"/><rect x="3" y="18" width="4" height="12"/><rect x="93" y="18" width="4" height="12"/>
+    <rect x="8" y="90" width="84" height="70"/><path d="M28 160 v-34 a22 22 0 0 1 44 0 v34z" fill="#9fd3ee"/>
+    <rect x="8" y="78" width="84" height="12"/><path d="M30 78 a20 14 0 0 1 40 0z"/>
+  </g>
+  <path d="M0 255 Q100 230 200 250 T400 245 V300 H0Z" fill="#c6e6f5"/>
+</svg></div><div class="lvhead"><div class="mascot">🦚</div>
+    <button class="lvswitch" id="b-lv">Level ${L.id}  ${esc(L.name)} <span>▾</span></button>
+    <div class="muted" style="font-size:13px">${esc(L.sub)}</div><div class="lvsub">${doneL} / ${totalL} lessons</div></div><div class="trail">`;
+  const pattern = [1, 1, 2];
+  let i = 0, k = 0, group = null;
+  const units = L.units;
+  while (i < units.length) {
+    if (units[i].group !== group) { group = units[i].group; h += `<div class="partlbl">${esc(group)}</div>`; k = 0; }
+    const n = pattern[k % pattern.length]; k++;
+    const row = [];
+    while (row.length < n && i < units.length && units[i].group === group) row.push(units[i++]);
+    h += `<div class="row">${row.map(u => {
+      const [d, nn] = unitProgress(u); const deg = Math.round(d / nn * 360);
+      const cur = curU && u.id === curU.id;
+      return `<button class="topic" data-unit="${u.id}"><span class="ic ${d ? "prog" : ""} ${cur ? "cur" : ""}" style="--uc:${uColor(u)};--deg:${deg}deg">${u.emoji}${d === nn ? '<span class="crown">👑</span>' : ""}</span>
+        <span class="lbl"><small>Unit ${u.no}</small>${esc(u.title)}</span></button>`;
+    }).join("")}</div>`;
+  }
+  const nextL = C.levels.find(x => x.id === L.id + 1);
+  if (nextL) h += `<div style="text-align:center;margin-top:16px"><button class="pill" data-golv="${nextL.id}">Next level: Level ${nextL.id} ${esc(nextL.name)} →</button></div>`;
+  h += `</div></div>`;
+  if (nx) {
+    const [u, l] = nx; const [d, nn] = unitProgress(u);
+    h += `<div class="resume"><div class="ic" style="background:${uColor(u)}">${u.emoji}</div><div class="t"><b>Unit ${u.no}  ${esc(u.title)}</b>
+      <div class="prog"><i style="width:${d / nn * 100}%"></i></div><small class="muted">${KIND[l.kind][0]} ${KIND[l.kind][1]}  ·  ${d}/${nn} lessons</small></div><button class="go" data-lesson="${l.id}" aria-label="Continue">${ARROW}</button></div>`;
+  }
+  v.innerHTML = h;
+  v.querySelectorAll("[data-unit]").forEach(el => el.onclick = () => openUnit(el.dataset.unit));
+  v.querySelectorAll("[data-lesson]").forEach(el => el.onclick = () => startLesson(el.dataset.lesson));
+  v.querySelectorAll("[data-golv]").forEach(el => el.onclick = () => { S.set.level = +el.dataset.golv; scheduleSave(); render(); $("#v").scrollTop = 0; });
+  $("#b-lv").onclick = openLevels;
+  const cur = v.querySelector(".ic.cur"); if (cur) setTimeout(() => { const t = cur.closest(".topic"); if (t.offsetTop > 420) v.scrollTo({ top: t.offsetTop - 280 }); }, 0);
+}
+function openLevels() {
+  const bg = document.createElement("div"); bg.className = "sheet-bg";
+  bg.innerHTML = `<div class="sheet" role="dialog"><div class="grab"></div><h2 style="margin:4px 0 14px;font-size:20px">Choose a level</h2>
+    ${C.levels.map(L => { const tl = L.units.reduce((a, u) => a + u.lessons.length, 0), dl = L.units.reduce((a, u) => a + unitProgress(u)[0], 0);
+      return `<button class="lrow ${L.id === curLevel().id ? "next" : ""}" data-lv="${L.id}"><span class="n" style="background:${U_COLOR[(L.id * 3) % U_COLOR.length]};color:#fff">${L.id}</span>
+        <span class="t"><b>Level ${L.id}  ${esc(L.name)}</b><small>${esc(L.sub)}</small><div class="prog"><i style="width:${tl ? dl / tl * 100 : 0}%"></i></div><small>${L.units.length} units · ${dl}/${tl} lessons</small></span></button>`; }).join("")}</div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.querySelectorAll("[data-lv]").forEach(el => el.onclick = () => { S.set.level = +el.dataset.lv; scheduleSave(); bg.remove(); tab = "home"; render(); $("#v").scrollTop = 0; });
+}
+function openUnit(uid) {
+  const u = C.units.find(x => x.id === uid); if (!u) return;
+  tab = "home"; render();
+  const v = $("#v"), next = unitOpenLesson(u);
+  const mins = u.lessons.reduce((a, l) => a + (+lessonMin(l).split("-")[1]), 0), xp = u.lessons.reduce((a, l) => a + lessonXp(l), 0);
+  v.innerHTML = `<div class="uhead" style="--uc:${uColor(u)}"><button class="iconbtn back" id="back" aria-label="Back">←</button>
+      <div class="uhead-ic" style="background:${uColor(u)}">${u.emoji}</div><div class="uhead-t"><b>L${u.level}-${u.no}　${esc(u.title)}</b>
+      <div class="meta"><span>⏱ ${Math.round(mins * .6)}-${mins} min</span><span>⚡ ${xp}</span></div>${u.sub ? `<small>${esc(u.sub)}</small>` : ""}</div></div>
+    <div class="llist">${u.lessons.map(l => { const d = S.done[l.id]; const nx = next && next.id === l.id;
+      return `<button class="lrow2 ${nx ? "next" : ""}" data-lesson="${l.id}"><span class="sq" style="background:${KIND_C[l.kind]}">${KIND[l.kind][0]}</span>
+        <span class="t"><b>${esc(lessonName(u, l))}</b><small>${esc(lessonSub(l))}</small></span>${d != null ? `<span class="pct">${d}%</span><span class="ok">${I.check}</span>` : nx ? `<span class="go2">${ARROW}</span>` : ""}</button>`; }).join("")}
+      <div style="display:flex;gap:10px;margin-top:14px">${u.lessons.some(l => l.kind === "grammar") ? `<button class="pill" style="flex:1" data-points="${u.id}">📖 Grammar notes</button>` : ""}${u.tu && C.wb[String(u.tu)] ? `<button class="pill" style="flex:1" data-wb="${u.tu}">✏️ Workbook</button>` : ""}</div></div>
+    <button class="fab" id="fab-rv" aria-label="Review">🛡️<small>Review</small></button>`;
+  $("#back").onclick = () => render();
+  v.querySelectorAll("[data-lesson]").forEach(el => el.onclick = () => lessonIntro(el.dataset.lesson));
+  v.querySelectorAll("[data-points]").forEach(el => el.onclick = () => showPoints(el.dataset.points));
+  v.querySelectorAll("[data-wb]").forEach(el => el.onclick = () => startWorkbook(el.dataset.wb));
+  $("#fab-rv").onclick = () => { const ids = [...new Set(u.lessons.flatMap(l => l.items))].filter(id => S.srs[id]); if (ids.length < 3) return toast("Do more lessons in this unit first"); runSession({ title: "Review", ex: reviewExercises(shuffle(ids).slice(0, 15)), kind: "review", onDone: () => openUnit(uid) }); };
+  v.scrollTop = 0;
+}
+function lessonIntro(lid) {
+  const u = C.units.find(x => x.lessons.some(l => l.id === lid)), l = u.lessons.find(x => x.id === lid);
+  const list = l.kind === "words" ? l.items.map(id => `<span class="chipw"><span class="te">${item(id).th}</span> <span class="ro">${item(id).rh}</span> ${esc(item(id).ja)}</span>`).join("")
+    : l.kind === "grammar" ? `<span class="chipw">${esc(l.title)}</span>` : l.kind === "test" ? `<span class="chipw">${Math.min(12, l.items.length)} questions from this unit</span>`
+    : l.items.slice(0, 4).map(id => `<span class="chipw"><span class="te">${item(id).th}</span> <span class="ro">${item(id).rh}</span></span>`).join("");
+  const el = document.createElement("div"); el.className = "sess"; el.id = "intro";
+  el.innerHTML = `<div class="ihero" style="background:${uColor(u)}"><button class="iconbtn" id="i-x" aria-label="Back" style="color:#fff">←</button><div class="ihero-e">${u.emoji}</div></div>
+    <div class="icard"><span class="sq big" style="background:${KIND_C[l.kind]}">${KIND[l.kind][0]}</span><div><b>L${u.level}-${u.no}　${esc(u.title)}</b><div class="meta"><span>⏱ ${lessonMin(l)} min</span><span>⚡ ${lessonXp(l)}</span></div></div></div>
+    <div class="ibody">${l.kind === "test" && Object.keys(S.done).filter(k => k.startsWith(u.id + "-") && !k.endsWith("-t")).length >= u.lessons.length - 1 ? '<p class="muted">You finished every lesson in this unit! Check what you learned with the quiz.</p>' : ""}
+      <div class="ilabel">In this lesson: ${l.kind === "grammar" ? "grammar" : l.kind === "words" ? "words" : "content"}</div><div class="chips">${list}</div></div>
+    <div class="ifoot"><button class="ilink" id="i-other">📄<small>Other lessons</small></button><button class="btn orange" id="i-go" style="flex:1">Start</button></div>`;
+  document.body.appendChild(el);
+  $("#i-x").onclick = () => el.remove();
+  $("#i-other").onclick = () => { el.remove(); openUnit(u.id); };
+  $("#i-go").onclick = () => { el.remove(); startLesson(lid); };
+}
+
+function vReview(v) {
+  const due = dueIds(), all = Object.keys(S.srs).length;
+  const missIds = Object.keys(S.miss).filter(id => C.items[id]).sort((a, b) => S.miss[b] - S.miss[a]);
+  const strong = Object.values(S.srs).filter(s => s[0] >= 5).length;
+  v.innerHTML = `<h1 class="vt">Review</h1>
+    <div class="statrow"><div class="stat"><b>${due.length}</b><small>Due today</small></div><div class="stat"><b>${all}</b><small>Learning</small></div><div class="stat"><b>${strong}</b><small>Mastered</small></div></div>
+    <div class="card"><b>Today's review</b><p class="muted">Items come back just as you start to forget them. Each correct answer makes the gap longer (1 day → 2 days → 4 days → 1 week → 2 weeks…).</p>
+      <button class="btn" id="b-due" ${due.length ? "" : "disabled"} style="width:100%">${due.length ? `Review (${Math.min(due.length, 20)} questions)` : "All done for today"}</button></div>
+    <div class="card"><b>Mistakes</b><p class="muted">Words and sentences you got wrong, most-missed first. Practise them together.</p>
+      <button class="btn ghost" id="b-miss" ${missIds.length ? "" : "disabled"} style="width:100%">Practise mistakes (${Math.min(missIds.length, 15)} questions)</button>
+      <div style="margin-top:8px">${missIds.slice(0, 30).map(id => { const it = item(id); return `<div class="li">${spkBtn(id)}<div class="grow">${teH(it)}<small>${roH(it)}　${esc(it.ja)}</small></div><span class="muted">×${S.miss[id]}</span></div>`; }).join("")}</div></div>`;
+  $("#b-due").onclick = startReview;
+  $("#b-miss").onclick = () => runSession({ title: "Mistakes practice", ex: reviewExercises(missIds.slice(0, 15)), kind: "review" });
+}
+function startReview() { const due = shuffle(dueIds()).slice(0, 20); if (!due.length) return toast("Nothing to review today"); runSession({ title: "Today's review", ex: reviewExercises(due), kind: "review" }); }
+
+let wordLv = 1;
+function vWords(v) {
+  if (!C.decks.length) { v.innerHTML = `<h1 class="vt">Word book</h1><div class="card muted">No word book data yet.</div>`; return; }
+  const decks = C.decks.filter(d => d.lv === wordLv);
+  const lvAll = C.decks.filter(d => d.lv === wordLv).flatMap(d => d.items);
+  const known = lvAll.filter(id => (S.srs[id]?.[0] || 0) >= 3).length;
+  v.innerHTML = `<h1 class="vt">Word book</h1>
+    <div class="seg">${[1, 2, 3, 4].map(l => `<button data-lv="${l}" class="${wordLv === l ? "on" : ""}">${["", "Beginner", "Elementary", "Intermediate", "Advanced"][l]}</button>`).join("")}</div>
+    <div class="card"><div class="muted">Level ${wordLv}: ${known} of ${lvAll.length} words learned</div><div class="prog"><i style="width:${lvAll.length ? known / lvAll.length * 100 : 0}%"></i></div></div>
+    ${decks.map(d => {
+      const ks = d.items.map(id => { const b = S.srs[id]?.[0] || 0; return b >= 4 ? "k3" : b >= 2 ? "k2" : b >= 1 ? "k1" : ""; });
+      const th = [...new Set(d.items.map(id => item(id).theme))].slice(0, 3).join(" / ");
+      return `<div class="card deck" data-deck="${d.id}"><div class="num">No.${d.from}<br>〜${d.from + d.items.length - 1}</div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(th)}</b><div class="dots">${ks.map(k => `<i class="${k}"></i>`).join("")}</div></div></div>`;
+    }).join("")}`;
+  v.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { wordLv = +b.dataset.lv; render(); });
+  v.querySelectorAll("[data-deck]").forEach(b => b.onclick = () => openDeck(b.dataset.deck));
+}
+function openDeck(did) {
+  const d = C.decks.find(x => x.id === did);
+  const v = $("#v");
+  v.innerHTML = `<button class="pill" id="back">← Word book</button>
+    <h1 class="vt" style="margin-top:12px">No.${d.from}〜${d.from + d.items.length - 1}</h1>
+    <div class="row" style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" id="b-learn" style="flex:1">Learn (10 at a time)</button><button class="btn ghost" id="b-test" style="flex:1">Test</button></div>
+    <div class="card">${d.items.map(id => { const it = item(id), e = item(it.ex); const b = S.srs[id]?.[0] || 0;
+      return `<div class="li">${spkBtn(id)}<div class="grow">${teH(it)} <span class="muted">${roH(it)}</span><small><b style="color:var(--ink)">${esc(it.ja)}</b>${it.pos ? "　" + it.pos : ""}</small>
+        ${e ? `<small style="margin-top:4px"><span class="te" style="font-size:15px;color:var(--ink)">${e.th}</span> <span class="ro">${e.rh}</span>　${esc(e.ja)}</small>` : ""}</div>${spkBtn(it.ex)}<span class="muted" style="width:18px">${b >= 4 ? "◎" : b >= 2 ? "○" : b ? "△" : ""}</span></div>`; }).join("")}</div>`;
+  $("#back").onclick = () => render();
+  $("#b-learn").onclick = () => {
+    const fresh = d.items.filter(id => !S.srs[id]); const ids = (fresh.length ? fresh : shuffle(d.items)).slice(0, 10);
+    runSession({ title: "Learn words", ex: wordbookLearn(ids), kind: "words", onDone: () => openDeck(did) });
+  };
+  $("#b-test").onclick = () => runSession({ title: "Word test", ex: reviewExercises(pick(d.items, 15)), kind: "review", onDone: () => openDeck(did) });
+}
+function wordbookLearn(ids) {
+  const ex = [];
+  ids.forEach(id => ex.push({ t: "intro", id }));
+  const pool = C.decks.flatMap(d => d.items);
+  const prac = [];
+  ids.forEach(id => { prac.push({ t: "mcq", id, pool }); prac.push({ t: "listen", id, pool }); prac.push({ t: "rev", id, pool }); });
+  if (ids.length >= 4) prac.push({ t: "pairs", ids: pick(ids, 5) });
+  const out = [];
+  ex.forEach((e, i) => { out.push(e); if (i % 3 === 2) out.push(...prac.splice(0, 2)); });
+  return out.concat(shuffle(prac));
+}
+
+function vDrill(v) {
+  const keys = Object.keys(C.wb).sort((a, b) => key(a) - key(b));
+  function key(k) { k = +k; return k >= 100 ? k - 100 + .5 : k; }
+  v.innerHTML = `<h1 class="vt">Workbook</h1><p class="muted">Exercises for each textbook unit: listening, word order, writing and more, mixed together.</p>
+    ${keys.map(k => { const ch = C.wb[k], best = S.wbDone[k]; const test = +k >= 100;
+      return `<div class="card li" data-wb="${k}" style="cursor:pointer"><div class="unit-no" style="background:${test ? "var(--gold)" : "var(--primary)"};color:${test ? "#fff" : "#fff"}">${test ? "★" : k}</div>
+        <div class="grow"><b style="font-size:15px">${esc(ch.title)}</b><small>${ch.qs.length} questions${best != null ? `  best ${best}%` : ""}</small></div></div>`; }).join("")}`;
+  v.querySelectorAll("[data-wb]").forEach(b => b.onclick = () => startWorkbook(b.dataset.wb));
+}
+function startWorkbook(ch) {
+  const all = workbookExercises(String(ch));
+  // 1回は最大20問。前回の続きから
+  const k = "wbpos-" + ch; const pos = S[k] || 0; const ex = all.slice(pos, pos + 20);
+  S[k] = pos + 20 >= all.length ? 0 : pos + 20;
+  runSession({ title: C.wb[ch].title, ex: ex.length ? ex : all.slice(0, 20), kind: "wb", wb: String(ch) });
+}
+
+function vMe(v) {
+  const days = []; for (let i = 13; i >= 0; i--) days.push(today() - i);
+  const max = Math.max(S.set.goal, ...days.map(d => S.xp[d] || 0));
+  const totalXp = Object.values(S.xp).reduce((a, b) => a + b, 0);
+  const lessons = Object.keys(S.done).length;
+  v.innerHTML = `<h1 class="vt">Progress & settings</h1>
+    <div class="statrow"><div class="stat"><b>${streak()}</b><small>Day streak</small></div><div class="stat"><b>${totalXp}</b><small>Total XP</small></div><div class="stat"><b>${lessons}</b><small>Lessons</small></div></div>
+    <div class="card"><b>Last 2 weeks</b>
+      <svg viewBox="0 0 280 110" style="width:100%;margin-top:8px">${days.map((d, i) => { const x = (S.xp[d] || 0), h = x / max * 80; return `<rect x="${i * 20 + 3}" y="${90 - h}" width="14" height="${Math.max(h, 1)}" rx="3" fill="${x >= S.set.goal ? "var(--gold)" : "var(--primary)"}" opacity="${x ? 1 : .25}"/>`; }).join("")}
+      <line x1="0" x2="280" y1="${90 - S.set.goal / max * 80}" y2="${90 - S.set.goal / max * 80}" stroke="var(--sub)" stroke-dasharray="3 3" stroke-width="1"/>
+      ${days.map((d, i) => i % 2 === 1 ? "" : `<text x="${i * 20 + 10}" y="105" font-size="9" text-anchor="middle" fill="var(--sub)">${new Date((d) * 864e5).getUTCDate()}</text>`).join("")}</svg>
+      <div class="muted">The dotted line is your daily goal. Yellow = goal reached</div></div>
+    <div class="card">
+      <div class="toggle"><span>Show romanization</span><button class="switch ${S.set.ro ? "on" : ""}" data-sw="ro" aria-label="Romanization"></button></div>
+      <div class="toggle"><span>Sound effects</span><button class="switch ${S.set.sfx ? "on" : ""}" data-sw="sfx" aria-label="Sound effects"></button></div>
+      <div class="toggle"><span>Play audio automatically</span><button class="switch ${S.set.auto ? "on" : ""}" data-sw="auto" aria-label="Autoplay"></button></div>
+      <div class="toggle"><span>Audio speed</span><div class="seg" style="margin:0;width:180px">${[.8, 1, 1.2].map(r => `<button data-rate="${r}" class="${S.set.rate == r ? "on" : ""}">${r}</button>`).join("")}</div></div>
+      <div class="toggle"><span>Daily goal</span><div class="seg" style="margin:0;width:180px">${[20, 30, 50].map(r => `<button data-goal="${r}" class="${S.set.goal == r ? "on" : ""}">${r}</button>`).join("")}</div></div>
+    </div>
+    ${window.FIREBASE_CONFIG ? `<div class="card"><b>Account</b>${Cloud.user ? `<p class="muted">${esc(Cloud.user.email || Cloud.user.displayName || "Signed in")}<br>Cloud: ${esc(Cloud.status || "Saved")} (daily backups)</p>
+      <div style="display:flex;gap:10px"><button class="btn ghost" id="b-sync" style="flex:1">Save now</button><button class="btn ghost" id="b-out" style="flex:1">Sign out</button></div>`
+      : `<p class="muted">Not signed in. Your progress is stored on this device only.</p><button class="btn" id="b-login" style="width:100%">Sign in to save to the cloud</button>`}</div>` : ""}
+    <div class="card"><b>Backup</b><p class="muted">Your progress is saved on this device. You can export it to a file when you change phones, or just to be safe.</p>
+      <div style="display:flex;gap:10px"><button class="btn ghost" id="b-exp" style="flex:1">Export</button><label class="btn ghost" style="flex:1;text-align:center">Import<input type="file" id="b-imp" accept="application/json,.json" hidden></label></div></div>`;
+  v.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { S.set[b.dataset.sw] = !S.set[b.dataset.sw]; scheduleSave(); render(); });
+  v.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { S.set.rate = +b.dataset.rate; scheduleSave(); render(); });
+  v.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { S.set.goal = +b.dataset.goal; scheduleSave(); render(); });
+  const bs = $("#b-sync"); if (bs) bs.onclick = async () => { await Cloud.push(true); toast("Saved to the cloud"); render(); };
+  const bo = $("#b-out"); if (bo) bo.onclick = async () => { await Cloud.push(true); await Cloud.auth.signOut(); toast("Signed out (progress on this device is kept)"); };
+  const bl = $("#b-login"); if (bl) bl.onclick = () => { S.set.guest = false; showLogin(); };
+  $("#b-exp").onclick = () => {
+    const blob = new Blob([JSON.stringify(S)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "telugu-drill-en-progress-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $("#b-imp").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => { const j = JSON.parse(t); if (!j || !j.srs) throw 0; Object.assign(S, j); S.set = Object.assign(S.set, j.set || {}); saveLocal(); toast("Progress imported"); render(); })
+      .catch(() => toast("This file cannot be read"));
+  };
+}
+
+function showPoints(uid) {
+  const u = C.units.find(x => x.id === uid);
+  const v = $("#v");
+  const gs = u.lessons.filter(l => l.kind === "grammar");
+  v.innerHTML = `<button class="pill" id="back">← Back</button><h1 class="vt" style="margin-top:12px">${esc(u.title)}</h1>
+    <div class="gram">${gs.map(l => `<h3 class="gh">${esc(l.title)}</h3>${l.gram.join("")}`).join("")}</div>`;
+  $("#back").onclick = () => render();
+}
+
+/* ============ レッスンの実行 ============ */
+function startLesson(lid) {
+  const u = C.units.find(x => x.lessons.some(l => l.id === lid)), l = u.lessons.find(x => x.id === lid);
+  Audio_.ensure(); Audio_.preload(l.items);
+  let ex;
+  if (l.kind === "test") ex = testExercises(l);
+  else if (l.kind === "dialogue") ex = dialogueExercises(l);
+  else if (l.kind === "grammar") ex = grammarExercises(l);
+  else ex = makeExercises(l.items);
+  const gram = l.kind === "grammar" ? l.gram.slice(0, 6).join("") : (u.lessons.find(x => x.kind === "grammar")?.gram.slice(0, 6).join("") || null);
+  ex.unshift({ t: "splash", kind: l.kind });
+  runSession({ title: u.title, ex, kind: "lesson", lesson: l, unit: u, gram: l.kind === "test" ? null : gram, timed: l.kind === "test" ? 15 : 0, onDone: () => openUnit(u.id) });
+}
+function testExercises(l) {
+  const ids = shuffle(l.items).slice(0, 12);
+  return ids.map(id => { const it = item(id), r = Math.random(), pool = l.items;
+    if (it.k === "s" || it.k === "d") return { t: r < .5 ? "smcq" : "srev", id, pool };
+    return { t: it.em && r < .3 ? "pic" : r < .65 ? "mcq" : "listen", id, pool }; });
+}
+function gramCards(l) {
+  // 説明の固まりを、表は1枚ずつ、文章は3つずつのカードに分ける
+  const cards = []; let cur = [];
+  l.gram.forEach(h => { const isT = h.includes("gtable"); if (isT) { if (cur.length) cards.push(cur); cards.push([h]); cur = []; } else { cur.push(h); if (cur.length >= 3) { cards.push(cur); cur = []; } } });
+  if (cur.length) cards.push(cur);
+  return cards;
+}
+function grammarExercises(l) {
+  const cards = gramCards(l);
+  const ex = cards.map((c, i) => ({ t: "gram", html: c.join(""), title: l.title, i: i + 1, n: cards.length }));
+  return ex.concat(makeExercises(l.items));
+}
+function dialogueExercises(l) {
+  const ex = [{ t: "dshow", l }];
+  l.items.forEach(id => {
+    const it = item(id);
+    if (isMe(it.who) && it.p.split(" ").length <= 10) ex.push({ t: "dbuild", id, l });
+    else ex.push({ t: "smcq", id, pool: l.items.length >= 4 ? l.items : poolFor(id), listen: true });
+  });
+  return ex;
+}
+
+let SS = null; // session state
+function runSession(cfg) {
+  Audio_.ensure();
+  SS = { ...cfg, queue: cfg.ex.slice(), total: cfg.ex.filter(e => !["intro", "sintro", "dshow", "gram", "splash"].includes(e.t)).length, right: 0, wrong: 0, combo: 0, best: 0, t0: Date.now(), done: 0, seen: new Set(), xp: 0 };
+  const el = document.createElement("div"); el.className = "sess" + (cfg.gram ? " has-gram" : ""); el.id = "sess"; document.body.appendChild(el);
+  nextEx();
+}
+function closeSession() { const s = $("#sess"); if (s) s.remove(); SS = null; render(); }
+function sessShell(body, footHtml) {
+  const prog = SS.total ? Math.min(1, SS.done / SS.total) : 0;
+  $("#sess").innerHTML = `<div class="sess-top"><button class="iconbtn" id="s-x" aria-label="Quit">${I.x}</button><div class="sbar ${SS.combo >= 3 ? "hot" : ""}"><i style="width:${prog * 100}%"></i><span class="combo">${SS.combo >= 3 ? SS.combo + " in a row!" : ""}</span></div></div>
+    <div class="sbody" id="sb">${body}</div><div class="foot" id="sf"><div class="frow">${(SS.hist || []).length > 1 ? `<button class="sback" id="s-back" aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<div class="fmain">${footHtml}</div></div></div>`;
+  const sbk = $("#s-back"); if (sbk) sbk.onclick = goBack;
+  $("#s-x").onclick = () => { const back = SS && SS.onDone; flush(); Cloud.push(); closeSession(); if (back) back(); };
+}
+function nextEx() {
+  clearTimeout(SS.timer);
+  const e = SS.queue.shift();
+  if (!e) return finish();
+  SS.cur = e; SS.answered = false;
+  if (e.t !== "splash") (SS.hist = SS.hist || []).push(e);
+  RENDER_EX[e.t](e);
+  if (SS.timed && !["splash", "intro", "sintro", "gram", "dshow"].includes(e.t)) {
+    const sb = $("#sb"); sb.insertAdjacentHTML("afterbegin", `<div class="tbar"><i style="animation-duration:${SS.timed}s"></i></div>`);
+    SS.timer = setTimeout(() => { if (SS && !SS.answered && SS.cur === e) { const it = item(e.id); scoreEx(e, false, e.id); answerFoot(false, e, `<div class="muted">Time's up</div>${it ? `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>` : ""}`, e.id); } }, SS.timed * 1000);
+  }
+}
+function goBack() {
+  if (!SS || !SS.hist || SS.hist.length < 2) return;
+  clearTimeout(SS.timer);
+  const cur = SS.hist.pop(), prev = SS.hist.pop();
+  SS.queue.unshift({ ...cur, again: cur.again || SS.answered });
+  SS.queue.unshift({ ...prev, again: true });
+  nextEx();
+}
+function autoSay(id) { if (S.set.auto && CLIPS[id]) setTimeout(() => Audio_.play(id), 250); }
+
+function answerFoot(ok, e, detailHtml, sayId) {
+  SS.answered = true; clearTimeout(SS.timer);
+  const tb = $(".tbar i"); if (tb) tb.style.animationPlayState = "paused";
+  if (ok && SS.combo >= 2) { const c = document.createElement("div"); c.className = "combo-pop"; c.innerHTML = `✦ Combo ×${SS.combo} ✦`; $("#sb").appendChild(c); }
+  const f = $("#sf");
+  f.className = "foot " + (ok ? "ok" : "bad");
+  const praise = ["Well done!", "Great!", "Perfect!", "Keep it up!"][Math.random() * 4 | 0];
+  f.innerHTML = `<div class="fb-head"><span class="fb-ic">${ok ? I.check : I.x}</span><span class="fb-t">${ok ? praise : "Correct answer"}</span>
+      ${SS.gram ? `<button class="fb-btn" id="s-gram" aria-label="Grammar explanation">📖</button>` : ""}${sayId && CLIPS[sayId] ? `<button class="fb-btn" data-say="${sayId}" aria-label="Audio">${I.spk}</button>` : ""}</div>
+    <div class="fb-body">${detailHtml || ""}</div><button class="btn" id="s-next">Next</button>`;
+  $("#s-next").onclick = nextEx;
+  const g = $("#s-gram"); if (g) g.onclick = showGramModal;
+  Audio_.tone(ok ? "ok" : "bad");
+  if (!ok) { $("#sb").classList.add("shake"); }
+}
+function showGramModal() {
+  if (!SS || !SS.gram) return;
+  const bg = document.createElement("div"); bg.className = "sheet-bg modal-bg";
+  bg.innerHTML = `<div class="modal"><div class="modal-h">❝ Grammar explanation</div><div class="gram modal-b">${SS.gram}</div><button class="btn" id="m-ok">OK</button></div>`;
+  document.body.appendChild(bg);
+  $("#m-ok").onclick = () => bg.remove(); bg.onclick = e => { if (e.target === bg) bg.remove(); };
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest(".sbody .te [class^='g-'], .foot .te [class^='g-']");
+  if (g && SS && SS.gram && !e.target.closest("[data-say]") && !e.target.closest(".tile") && !e.target.closest(".opt")) showGramModal();
+});
+function scoreEx(e, ok, srsId) {
+  if (e.again) { if (ok) { SS.combo++; } else { SS.combo = 0; } return; }
+  if (e.retry) { if (ok) SS.done++; }
+  else { if (ok) { SS.right++; SS.done++; } else SS.wrong++; }
+  if (ok) { SS.combo++; SS.best = Math.max(SS.best, SS.combo); SS.xp += 1 + (SS.combo >= 5 ? 1 : 0); }
+  else { SS.combo = 0; SS.queue.push({ ...e, retry: true }); }
+  if (srsId) { if (S.srs[srsId] || SS.kind !== "lesson") grade(srsId, ok); else if (!ok) S.miss[srsId] = (S.miss[srsId] || 0) + 1; }
+  // 進捗バーを更新
+  const bar = $(".sbar i"); if (bar) bar.style.width = Math.min(100, SS.done / SS.total * 100) + "%";
+  const cb = $(".combo"); if (cb) cb.textContent = SS.combo >= 3 ? SS.combo + " in a row!" : "";
+  const sb = $(".sbar"); if (sb) sb.classList.toggle("hot", SS.combo >= 3);
+}
+function checkFoot(enabled = false) { return `<button class="btn" id="s-check" ${enabled ? "" : "disabled"}>Check</button>`; }
+
+const RENDER_EX = {
+  intro(e) {
+    const it = item(e.id), ex = it.ex ? item(it.ex) : null;
+    sessShell(`<div class="newtag">New word</div><div class="intro pop">${spkBtn(e.id, "bigspk")}${teH(it)}${roH(it)}<div class="ja">${esc(it.ja)}</div>
+      ${it.pos ? `<div class="note">${esc(it.pos)}</div>` : ""}${it.note ? `<div class="note">${it.note}</div>` : ""}
+      ${ex ? `<div class="exbox">${spkBtn(it.ex)}<div><span class="te">${ex.th}</span><br><span class="ro" style="font-size:12px">${ex.rh}</span><div style="font-size:14px">${esc(ex.ja)}</div></div></div>` : ""}
+      <button class="slow" data-say="${e.id}" data-slow="1" aria-label="Slow">${I.turtle}</button></div>`,
+      `<button class="btn" id="s-next">Got it</button>`);
+    autoSay(e.id); learn(e.id); if (it.ex) learn(it.ex);
+    $("#s-next").onclick = nextEx;
+  },
+  sintro(e) {
+    const it = item(e.id);
+    sessShell(`<div class="newtag">New sentence</div><div class="intro pop">${spkBtn(e.id, "bigspk")}
+      <div class="gloss">${it.tiles.map(t => `<span><span class="te">${t[1]}</span><span class="ro">${t[2]}</span>${esc(t[3])}</span>`).join("")}</div>
+      <div class="ja">${esc(it.ja)}</div>${it.note ? `<div class="note">${it.note}</div>` : ""}
+      <button class="slow" data-say="${e.id}" data-slow="1" aria-label="Slow">${I.turtle}</button></div>`,
+      `<button class="btn" id="s-next">Got it</button>`);
+    autoSay(e.id); learn(e.id);
+    $("#s-next").onclick = nextEx;
+  },
+  mcq(e) { choiceEx(e, "What does this mean?", true, false); },
+  listen(e) { choiceEx(e, "What does the word you hear mean?", false, true); },
+  smcq(e) { choiceEx(e, e.listen ? "Listen and choose the meaning" : "What does this sentence mean?", !e.listen, !!e.listen); },
+  rev(e) {
+    const it = item(e.id), others = distractJa(e.id, e.pool, 3), opts = shuffle([e.id, ...others]);
+    sessShell(`<div class="qtitle">How do you say it in Telugu?</div><div class="prompt-ja">${esc(it.ja)}</div>
+      <div class="opts">${opts.map((id, i) => `<button class="opt" data-id="${id}"><span class="k">${i + 1}</span><span>${teH(item(id))}<br>${roH(item(id))}</span></button>`).join("")}</div>`, checkFoot());
+    let sel = null;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => { document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = b.dataset.id; Audio_.play(sel); $("#s-check").disabled = false; });
+    $("#s-check").onclick = () => {
+      const ok = sel === e.id; document.querySelectorAll(".opt").forEach(b => { if (b.dataset.id === e.id) b.classList.add("ok"); else if (b.dataset.id === sel) b.classList.add("bad"); });
+      scoreEx(e, ok, e.id); answerFoot(ok, e, `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>`, e.id); Audio_.play(e.id);
+    };
+  },
+  pairs(e) {
+    const ids = e.ids; const L = shuffle(ids), R = shuffle(ids);
+    sessShell(`<div class="qtitle">Match the pairs</div><div class="pairs">${L.map((id, i) => `<button class="opt" data-l="${id}">${teH(item(id))}<br>${roH(item(id))}</button><button class="opt" data-r="${R[i]}">${esc(item(R[i]).ja)}</button>`).join("")}</div>`,
+      `<button class="btn" id="s-next" disabled>Continue</button>`);
+    let a = null, b = null, left = ids.length, mistakes = 0;
+    const tryMatch = () => {
+      if (!a || !b) return;
+      const ea = $(`[data-l="${a}"]`), eb = $(`[data-r="${b}"]`);
+      if (a === b) { ea.classList.add("ok"); eb.classList.add("ok"); Audio_.tone("ok"); setTimeout(() => { ea.classList.add("gone"); eb.classList.add("gone"); }, 250); left--; if (S.srs[a]) grade(a, true); if (!left) { scoreEx(e, mistakes === 0); $("#s-next").disabled = false; } }
+      else { ea.classList.add("bad"); eb.classList.add("bad"); mistakes++; Audio_.tone("bad"); setTimeout(() => { ea.classList.remove("bad", "sel"); eb.classList.remove("bad", "sel"); }, 450); }
+      a = b = null;
+    };
+    document.querySelectorAll("[data-l]").forEach(el => el.onclick = () => { document.querySelectorAll("[data-l]").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); a = el.dataset.l; Audio_.play(a); tryMatch(); });
+    document.querySelectorAll("[data-r]").forEach(el => el.onclick = () => { document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); b = el.dataset.r; tryMatch(); });
+    $("#s-next").onclick = nextEx;
+  },
+  build(e) { buildEx(e, false); },
+  lbuild(e) { buildEx(e, true); },
+  dshow(e) {
+    const l = e.l;
+    sessShell(`<div class="qtitle">${esc(l.title || "Dialogue")}</div><div class="qhint">${esc(l.scene || "")}</div>
+      <div class="dlg">${l.items.map(id => { const it = item(id); return `<div class="bub ${isMe(it.who) ? "me" : ""}" data-say="${id}"><div class="who">${esc(it.who)}</div>${teH(it)}<br>${roH(it)}<div class="ja">${esc(it.ja)}</div></div>`; }).join("")}</div>`,
+      `<div style="display:flex;gap:10px"><button class="btn ghost" id="s-all" style="flex:1">${I.spk.replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px"')} Play all</button><button class="btn" id="s-next" style="flex:1">Practise</button></div>`);
+    $("#s-next").onclick = nextEx;
+    $("#s-all").onclick = async () => { for (const id of l.items) { const b = $(`.bub[data-say="${id}"]`); b && b.scrollIntoView({ block: "center", behavior: "smooth" }); if (!(await Audio_.play(id))) break; await new Promise(r => setTimeout(r, 450)); } };
+    l.items.forEach(learn);
+  },
+  dbuild(e) { buildEx(e, false, "Build your line"); },
+  wb(e) { wbEx(e); },
+  splash(e) {
+    const [ja, ro, te] = KIND_SPLASH[e.kind] || KIND_SPLASH.words;
+    $("#sess").innerHTML = `<div class="splash" style="--kc:${KIND_C[e.kind]}"><div class="splash-card"><span class="sp-ic">${KIND[e.kind][0]}</span><div><small>${ro}</small><b class="te">${te}</b></div></div><div class="sp-ja">${ja}</div></div>`;
+    setTimeout(() => { if (SS && SS.cur === e) nextEx(); }, 1100);
+  },
+  lpairs(e) {
+    const ids = e.ids; const L = shuffle(ids), R = shuffle(ids);
+    sessShell(`<div class="qhint">Tap the matching pairs</div><div class="pairs">${L.map((id, i) => `<button class="opt lp" data-l="${id}">${I.spk}</button><button class="opt" data-r="${R[i]}">${esc(item(R[i]).ja)}</button>`).join("")}</div>`,
+      `<button class="btn" id="s-next" disabled>Continue</button>`);
+    let a = null, b = null, left = ids.length, mistakes = 0;
+    const tryMatch = () => {
+      if (!a || !b) return;
+      const ea = $(`[data-l="${a}"]`), eb = $(`[data-r="${b}"]`);
+      if (a === b) { ea.classList.add("ok"); eb.classList.add("ok"); Audio_.tone("ok"); setTimeout(() => { ea.classList.add("gone"); eb.classList.add("gone"); }, 250); left--; if (S.srs[a]) grade(a, true); if (!left) { scoreEx(e, mistakes === 0); $("#s-next").disabled = false; } }
+      else { ea.classList.add("bad"); eb.classList.add("bad"); mistakes++; Audio_.tone("bad"); setTimeout(() => { ea.classList.remove("bad", "sel"); eb.classList.remove("bad", "sel"); }, 450); }
+      a = b = null;
+    };
+    document.querySelectorAll("[data-l]").forEach(el => el.onclick = () => { document.querySelectorAll("[data-l]").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); a = el.dataset.l; Audio_.play(a); tryMatch(); });
+    document.querySelectorAll("[data-r]").forEach(el => el.onclick = () => { document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); b = el.dataset.r; tryMatch(); });
+    $("#s-next").onclick = nextEx;
+  },
+  pic(e) {
+    const it = item(e.id);
+    const others = shuffle((e.pool || []).filter(x => x !== e.id && item(x)?.em && item(x).em !== it.em && item(x).ja !== it.ja));
+    const extra = others.length >= 3 ? others.slice(0, 3) : shuffle(Object.keys(C.items).filter(k => C.items[k].em && C.items[k].em !== it.em && C.items[k].k === it.k)).slice(0, 3);
+    const opts = shuffle([e.id, ...extra]);
+    sessShell(`<div class="qtitle">Which one is "${esc(it.ja)}"?</div><div class="picgrid">${opts.map(id => `<button class="opt piccard" data-id="${id}"><span class="pe">${item(id).em}</span><span class="te">${item(id).th}</span><span class="ro">${item(id).rh}</span></button>`).join("")}</div>`, checkFoot());
+    let sel = null;
+    document.querySelectorAll(".piccard").forEach(b => b.onclick = () => { document.querySelectorAll(".piccard").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = b.dataset.id; Audio_.play(sel); $("#s-check").disabled = false; });
+    $("#s-check").onclick = () => {
+      const ok = sel === e.id; document.querySelectorAll(".piccard").forEach(b => { if (b.dataset.id === e.id) b.classList.add("ok"); else if (b.dataset.id === sel) b.classList.add("bad"); });
+      scoreEx(e, ok, e.id); answerFoot(ok, e, `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>`, e.id); Audio_.play(e.id);
+    };
+  },
+  srev(e) {
+    const it = item(e.id), others = distractJa(e.id, e.pool, 2), opts = shuffle([e.id, ...others]);
+    sessShell(`<div class="qtitle">Choose the correct translation</div><div class="prompt-ja">${esc(it.ja)}</div>
+      <div class="opts">${opts.map(id => `<button class="opt bigopt" data-id="${id}"><span>${teH(item(id))}<br>${roH(item(id))}</span></button>`).join("")}</div>`, checkFoot());
+    let sel = null;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => { document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = b.dataset.id; $("#s-check").disabled = false; });
+    $("#s-check").onclick = () => {
+      const ok = sel === e.id; document.querySelectorAll(".opt").forEach(b => { if (b.dataset.id === e.id) b.classList.add("ok"); else if (b.dataset.id === sel) b.classList.add("bad"); });
+      scoreEx(e, ok, e.id); answerFoot(ok, e, `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>`, e.id); Audio_.play(e.id);
+    };
+  },
+  tja(e) {
+    // テルグ語の文を見て、日本語の単語タイルで訳す（HelloChinese の「訳してください」）
+    const it = item(e.id), want = it.tiles.map(t => t[3]);
+    const have = new Set(want), extra = [];
+    for (const x of shuffle((e.pool || []).filter(y => y !== e.id && item(y)?.tiles))) { const g = shuffle(item(x).tiles.map(t => t[3])).find(w => !have.has(w) && w); if (g) { extra.push(g); have.add(g); } if (extra.length >= 3) break; }
+    const bank = shuffle(want.concat(extra)).map((w, i) => ({ w, i }));
+    sessShell(`<div class="qtitle">Translate this</div><div class="prompt">${spkBtn(e.id, "bigspk sq")}<div>${teH(it)}<br>${roH(it)}</div></div>
+      <div class="answer-area" id="ans"></div><div class="bank" id="bank">${bank.map(t => `<button class="tile jtile" data-i="${t.i}">${esc(t.w)}</button>`).join("")}</div>`, checkFoot());
+    autoSay(e.id);
+    const picked = [];
+    const redraw = () => {
+      $("#ans").innerHTML = picked.map((i, k) => `<button class="tile jtile" data-k="${k}">${esc(bank[i].w)}</button>`).join("");
+      document.querySelectorAll("#bank .tile").forEach(b => b.classList.toggle("used", picked.includes(+b.dataset.i)));
+      document.querySelectorAll("#ans .tile").forEach(b => b.onclick = () => { picked.splice(+b.dataset.k, 1); redraw(); });
+      $("#s-check").disabled = !picked.length;
+    };
+    document.querySelectorAll("#bank .tile").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!picked.includes(i)) { picked.push(i); redraw(); } });
+    $("#s-check").onclick = () => {
+      const ok = picked.map(i => bank[i].w).join("|") === want.join("|");
+      scoreEx(e, ok, e.id); answerFoot(ok, e, `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>`, e.id); Audio_.play(e.id);
+      document.querySelectorAll(".tile").forEach(b => b.disabled = true);
+    };
+  },
+  gram(e) {
+    sessShell(`<div class="newtag" style="background:var(--sky-soft);color:var(--sky-dark)">📖 Grammar ${e.i}/${e.n}</div><div class="qtitle">${esc(e.title)}</div><div class="gram pop">${e.html}</div>`,
+      `<button class="btn" id="s-next">Got it</button>`);
+    $("#s-next").onclick = nextEx;
+  },
+};
+
+function choiceEx(e, title, showTe, listenOnly) {
+  const it = item(e.id), others = distractJa(e.id, e.pool, 3), opts = shuffle([e.id, ...others]);
+  const prompt = listenOnly
+    ? `<div class="listen-c">${spkBtn(e.id, "bigspk")}<button class="slow" data-say="${e.id}" data-slow="1" aria-label="Slow">${I.turtle}</button></div>`
+    : `<div class="prompt">${spkBtn(e.id)}<div>${teH(it)}<br>${roH(it)}</div></div>`;
+  sessShell(`<div class="qtitle">${title}</div>${prompt}<div class="opts">${opts.map((id, i) => `<button class="opt" data-id="${id}"><span class="k">${i + 1}</span><span>${esc(item(id).ja)}</span></button>`).join("")}</div>`, checkFoot());
+  autoSay(e.id);
+  let sel = null;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => { document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = b.dataset.id; $("#s-check").disabled = false; });
+  $("#s-check").onclick = () => {
+    const ok = sel === e.id;
+    document.querySelectorAll(".opt").forEach(b => { if (b.dataset.id === e.id) b.classList.add("ok"); else if (b.dataset.id === sel) b.classList.add("bad"); });
+    scoreEx(e, ok, e.id);
+    answerFoot(ok, e, `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>`, e.id);
+    if (listenOnly || !ok) Audio_.play(e.id);
+  };
+}
+
+function tilesOf(it) { return it.tiles ? it.tiles.map(t => ({ p: t[0], th: t[1], rh: t[2] })) : it.p.split(/\s+/).map(w => ({ p: w, th: esc(w), rh: "" })); }
+function buildEx(e, listenOnly, title) {
+  const it = item(e.id), tiles = tilesOf(it);
+  const pool = (e.pool || []).filter(x => x !== e.id && item(x));
+  const extra = []; const have = new Set(tiles.map(t => t.p));
+  for (const x of shuffle(pool)) { for (const t of tilesOf(item(x))) { if (!have.has(t.p) && t.p.length > 1) { extra.push(t); have.add(t.p); break; } } if (extra.length >= Math.min(3, Math.max(1, 8 - tiles.length))) break; }
+  const bank = shuffle(tiles.concat(extra)).map((t, i) => ({ ...t, i }));
+  const prompt = listenOnly
+    ? `<div class="listen-c">${spkBtn(e.id, "bigspk")}<button class="slow" data-say="${e.id}" data-slow="1" aria-label="Slow">${I.turtle}</button></div>`
+    : `<div class="prompt-ja">${esc(it.ja)}</div>`;
+  sessShell(`<div class="qtitle">${title || (listenOnly ? "Build the sentence you hear" : "Put the Telugu in order")}</div>${prompt}
+    <div class="answer-area" id="ans"></div><div class="bank" id="bank">${bank.map(t => `<button class="tile" data-i="${t.i}"><span class="te">${t.th}</span>${t.rh ? `<span class="ro">${t.rh}</span>` : ""}</button>`).join("")}</div>`, checkFoot());
+  if (listenOnly) autoSay(e.id);
+  const picked = [];
+  const redraw = () => {
+    $("#ans").innerHTML = picked.map((i, k) => { const t = bank[i]; return `<button class="tile" data-k="${k}"><span class="te">${t.th}</span>${t.rh ? `<span class="ro">${t.rh}</span>` : ""}</button>`; }).join("");
+    document.querySelectorAll("#bank .tile").forEach(b => b.classList.toggle("used", picked.includes(+b.dataset.i)));
+    document.querySelectorAll("#ans .tile").forEach(b => b.onclick = () => { picked.splice(+b.dataset.k, 1); redraw(); });
+    $("#s-check").disabled = !picked.length;
+  };
+  document.querySelectorAll("#bank .tile").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!picked.includes(i)) { picked.push(i); redraw(); } });
+  $("#s-check").onclick = () => {
+    const got = picked.map(i => bank[i].p).join(" ").replace(/[.,?!]/g, "");
+    const want = tiles.map(t => t.p).join(" ").replace(/[.,?!]/g, "");
+    const ok = got === want;
+    scoreEx(e, ok, e.id);
+    answerFoot(ok, e, `<div>${rubyH(it)}</div><small>${esc(it.ja)}</small>`, e.id);
+    Audio_.play(e.id);
+    document.querySelectorAll(".tile").forEach(b => b.disabled = true);
+  };
+}
+
+/* ---- 問題集の問題 ---- */
+const wbRo = w => C.wbr && C.wbr[w] ? `<span class="ro">${esc(C.wbr[w])}</span>` : "";
+function wbEx(e) {
+  const q = e.q, ai = q.ai ? item(q.ai) : null, qi = q.qi ? item(q.qi) : null;
+  const head = `<div class="qhint">${esc(q.ins || "")}</div>`;
+  const qText = q.qh ? `<div class="prompt-ja" style="font-size:18px">${q.qh}</div>` : "";
+  const qAudio = qi ? (q.kind === "listen" ? `<div class="listen-c">${spkBtn(q.qi, "bigspk")}<button class="slow" data-say="${q.qi}" data-slow="1" aria-label="Slow">${I.turtle}</button></div>`
+    : `<div class="prompt">${spkBtn(q.qi)}<div>${teH(qi)}<br>${roH(qi)}</div></div>`) : "";
+  const done = ok => {
+    if (!ok) S.miss["wb:" + e.key] = (S.miss["wb:" + e.key] || 0) + 1;
+    scoreEx(e, ok, null);
+    answerFoot(ok, e, `${ai ? `<div>${teH(ai)}</div><div>${roH(ai)}</div>` : ""}${q.a ? `<small>${q.ah || esc(q.a)}</small>` : ""}`);
+    if (q.ai) Audio_.play(q.ai);
+  };
+  if (q.ch && q.ans != null) {
+    sessShell(`${head}${qAudio}${qText}<div class="opts">${q.ch.map((c, i) => `<button class="opt" data-i="${i}"><span class="k">${"ABCDEFGH"[i]}</span><span>${c}</span></button>`).join("")}</div>`, checkFoot());
+    if (qi) autoSay(q.qi);
+    let sel = null;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => { document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = +b.dataset.i; $("#s-check").disabled = false; });
+    $("#s-check").onclick = () => { const ok = sel === q.ans; document.querySelectorAll(".opt").forEach(b => { const i = +b.dataset.i; if (i === q.ans) b.classList.add("ok"); else if (i === sel) b.classList.add("bad"); }); done(ok); };
+    return;
+  }
+  const words = ai ? ai.p.split(/\s+/) : [];
+  if (ai && words.length >= 2 && words.length <= 9) {
+    // 並べかえで答える
+    const fake = { id: q.ai, pool: Object.keys(C.items).filter(k => k[0] === "q").slice(0, 400) };
+    const it = ai;
+    const tiles = it.p.split(/\s+/).map(w => ({ p: w }));
+    const have = new Set(tiles.map(t => t.p)), extra = [];
+    for (const x of shuffle(fake.pool)) { const w = shuffle(item(x).p.split(/\s+/)).find(w => !have.has(w) && w.length > 1); if (w) { extra.push({ p: w }); have.add(w); } if (extra.length >= 3) break; }
+    const bank = shuffle(tiles.concat(extra)).map((t, i) => ({ ...t, i }));
+    sessShell(`${head}${qAudio}${qText}<div class="answer-area" id="ans"></div><div class="bank" id="bank">${bank.map(t => `<button class="tile" data-i="${t.i}"><span class="te">${esc(t.p)}</span>${wbRo(t.p)}</button>`).join("")}</div>`, checkFoot());
+    if (qi) autoSay(q.qi);
+    const picked = [];
+    const redraw = () => {
+      $("#ans").innerHTML = picked.map((i, k) => `<button class="tile" data-k="${k}"><span class="te">${esc(bank[i].p)}</span>${wbRo(bank[i].p)}</button>`).join("");
+      document.querySelectorAll("#bank .tile").forEach(b => b.classList.toggle("used", picked.includes(+b.dataset.i)));
+      document.querySelectorAll("#ans .tile").forEach(b => b.onclick = () => { picked.splice(+b.dataset.k, 1); redraw(); });
+      $("#s-check").disabled = !picked.length;
+    };
+    document.querySelectorAll("#bank .tile").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!picked.includes(i)) { picked.push(i); redraw(); } });
+    $("#s-check").onclick = () => { const strip = s => s.replace(/[.,?!]/g, ""); done(strip(picked.map(i => bank[i].p).join(" ")) === strip(it.p)); document.querySelectorAll(".tile").forEach(b => b.disabled = true); };
+    return;
+  }
+  // 自分で考えてから答えを見る
+  sessShell(`${head}${qAudio}${qText}<div class="muted">Answer in your head (or out loud), then check the answer.</div><div id="rv"></div>`,
+    `<button class="btn" id="s-show">Show answer</button>`);
+  if (qi) autoSay(q.qi);
+  $("#s-show").onclick = () => {
+    $("#rv").innerHTML = `<div class="reveal">${ai ? `${spkBtn(q.ai)} ${teH(ai)}<br>${roH(ai)}` : ""}${q.a ? `<div style="margin-top:6px">${esc(q.a)}</div>` : ""}</div>`;
+    if (q.ai) Audio_.play(q.ai);
+    $("#sf").innerHTML = `<div class="selfgrade"><button class="btn ghost" id="g-no">Not yet</button><button class="btn" id="g-ok">I got it</button></div>`;
+    $("#g-no").onclick = () => { S.miss["wb:" + e.key] = (S.miss["wb:" + e.key] || 0) + 1; scoreEx(e, false, null); nextEx(); };
+    $("#g-ok").onclick = () => { scoreEx(e, true, null); Audio_.tone("ok"); nextEx(); };
+  };
+}
+
+function finish() {
+  const acc = SS.right + SS.wrong ? Math.round(SS.right / (SS.right + SS.wrong) * 100) : 100;
+  const bonus = SS.kind === "lesson" ? 10 : SS.kind === "review" ? 5 : 5;
+  const xp = SS.xp + bonus;
+  addXp(xp);
+  if (SS.lesson) { S.done[SS.lesson.id] = Math.max(S.done[SS.lesson.id] || 0, acc); SS.lesson.items.forEach(learn); }
+  if (SS.wb) S.wbDone[SS.wb] = Math.max(S.wbDone[SS.wb] || 0, acc);
+  S.last = Date.now(); S.lastSave = Date.now();
+  scheduleSave();
+  const secs = Math.round((Date.now() - SS.t0) / 1000);
+  const goalHit = (S.xp[today()] || 0) >= S.set.goal;
+  Audio_.tone("done");
+  const onDone = SS.onDone;
+  $("#sess").innerHTML = `<div class="done"><div class="donemascot">🦚</div>
+    <div class="perfect">${acc === 100 ? "PERFECT!" : acc >= 80 ? "Great!" : "Cleared!"}</div>
+    <div class="burst te">శభాష్!</div><div class="muted">shabhāsh! = well done!</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><span class="xppill">⚡ +${xp} XP</span><span class="xppill" style="background:var(--ok-soft);color:var(--ok-dark)">🎯 ${acc}%</span><span class="xppill" style="background:var(--sky-soft);color:var(--sky-dark)">⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</span></div>
+    ${goalHit ? `<div class="card" style="width:100%;display:flex;gap:8px;align-items:center;justify-content:center">${I.flame}<b>Daily goal reached! ${streak()}-day streak</b></div>` : `<div class="muted">${Math.max(0, S.set.goal - (S.xp[today()] || 0))} XP to today's goal</div>`}
+    <button class="btn" id="s-end" style="width:100%">Continue</button></div>`;
+  $("#s-end").onclick = () => { closeSession(); if (onDone) onDone(); };
+}
+
+
+/* ============ 絵文字 → 3Dイラスト（Fluent Emoji 3D, MIT） ============ */
+let EMO = null, EMO_RE = null;
+const emoHex = g => [...g].map(c => c.codePointAt(0)).filter(c => c !== 0xfe0f).map(c => c.toString(16)).join("-");
+async function loadEmoji() {
+  try { const list = await fetch("data/emoji.json").then(r => r.json()); EMO = new Set(list); } catch (e) { EMO = new Set(); return; }
+  EMO_RE = /(\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic}️?)*)/gu;
+  emojify(document.body);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => emojify(n.nodeType === 3 ? n.parentNode : n)))).observe(document.body, { childList: true, subtree: true });
+}
+function emojify(root) {
+  if (!EMO_RE || !root || root.nodeType !== 1 || root.closest?.("input,textarea,script,style")) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+  while (w.nextNode()) { const t = w.currentNode; if (EMO_RE.test(t.nodeValue)) hits.push(t); EMO_RE.lastIndex = 0; }
+  hits.forEach(t => {
+    if (!t.parentNode || t.parentNode.closest("input,textarea,script,style,svg")) return;
+    const f = document.createDocumentFragment(); let last = 0, s = t.nodeValue, m; EMO_RE.lastIndex = 0;
+    while ((m = EMO_RE.exec(s))) {
+      const h = emoHex(m[0]); if (!EMO.has(h)) continue;
+      f.append(s.slice(last, m.index)); const img = document.createElement("img"); img.className = "e3d"; img.alt = m[0]; img.src = "img/e/" + h + ".png"; img.decoding = "async"; f.append(img); last = m.index + m[0].length;
+    }
+    if (last) { f.append(s.slice(last)); t.parentNode.replaceChild(f, t); }
+  });
+}
+/* ============ 起動 ============ */
+(async function boot() {
+  loadLocal();
+  loadEmoji();
+  try { await loadData(); migrateIds(S); S.idv = IDV; saveLocal(); } catch (e) { $("#app").innerHTML = `<div class="loading">Could not load the data. Please reload the page.</div>`; return; }
+  render();
+  connectStore();
+  if (!Cloud.init() && window.FIREBASE_CONFIG) showLogin("No connection, so the app will run on this device only");
+  try { navigator.storage?.persist?.(); } catch (e) {}
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { flush(); Cloud.push(); } });
+})();
+</script>
+</body></html>
