@@ -326,7 +326,13 @@ ruby rt.ro{font-size:12px;color:var(--sub)}
 .jtile{font-size:17px;font-weight:600;padding:10px 14px}
 .bigspk.sq{width:72px;height:72px;border-radius:22px}
 .bigspk.sq svg{width:34px;height:34px}
-.has-gram .sbody .te [class^="g-"],.has-gram .foot .te [class^="g-"]{text-decoration:underline dotted 2px;text-underline-offset:6px;cursor:help}
+.sess-top .gbtn{font-size:22px;color:var(--ink)}
+#sess .wd{cursor:pointer;border-radius:6px;transition:background .15s}
+#sess .wd.on{background:color-mix(in srgb,#8b5cf6 18%,transparent)}
+.wpop{position:fixed;z-index:60;max-width:min(80vw,320px);background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);text-align:center;pointer-events:none;animation:wpop .12s ease-out}
+.wpop .ro{display:block;font-size:13px;color:var(--sub)}
+.wpop b{display:block;font-size:18px}
+@keyframes wpop{from{opacity:0;transform:translateY(4px)}}
 .modal-bg{align-items:center;padding:20px}
 .modal{background:var(--bg);border-radius:24px;max-width:520px;width:100%;max-height:84vh;display:flex;flex-direction:column;padding:20px;gap:14px;animation:pop .25s}
 .modal-h{font-size:20px;font-weight:900;text-align:center;border-bottom:2px solid var(--line);padding-bottom:12px}
@@ -727,7 +733,8 @@ function streak() {
 
 /* ============ 共通の部品 ============ */
 const isMe = w => w === "あなた" || w === "You";
-const teH = it => `<span class="te">${it.th}</span>`;
+const tileIn = h => h.replace(/^<span class="te">([\s\S]*)<\/span>$/, "$1");
+const teH = it => it.tiles && it.tiles.every(t => t[3]) ? `<span class="te">${it.tiles.map(t => `<span class="wd" data-ro="${esc(t[2])}" data-gl="${esc(t[3])}">${tileIn(t[1])}</span>`).join(" ")}</span>` : `<span class="te">${it.th}</span>`;
 const rubyH = it => it.tiles ? `<span class="rubyline">${it.tiles.map(t => `<ruby class="te">${t[1]}<rt class="ro">${t[2]}</rt></ruby>`).join(" ")}</span>` : `<span class="te">${it.th}</span><br><span class="ro">${it.rh}</span>`;
 const roH = it => `<span class="ro">${it.rh}</span>`;
 function spkBtn(id, cls = "spk") { return CLIPS[id] ? `<button class="${cls}" data-say="${id}" aria-label="Audio">${I.spk}</button>` : ""; }
@@ -1113,10 +1120,12 @@ function runSession(cfg) {
 }
 function closeSession() { const s = $("#sess"); if (s) s.remove(); SS = null; render(); }
 function sessShell(body, footHtml) {
+  closeWordPop();
   const prog = SS.total ? Math.min(1, SS.done / SS.total) : 0;
-  $("#sess").innerHTML = `<div class="sess-top"><button class="iconbtn" id="s-x" aria-label="Quit">${I.x}</button><div class="sbar ${SS.combo >= 3 ? "hot" : ""}"><i style="width:${prog * 100}%"></i><span class="combo">${SS.combo >= 3 ? SS.combo + " in a row!" : ""}</span></div></div>
+  $("#sess").innerHTML = `<div class="sess-top"><button class="iconbtn" id="s-x" aria-label="Quit">${I.x}</button><div class="sbar ${SS.combo >= 3 ? "hot" : ""}"><i style="width:${prog * 100}%"></i><span class="combo">${SS.combo >= 3 ? SS.combo + " in a row!" : ""}</span></div>${SS.gram ? `<button class="iconbtn gbtn" id="s-gtop" aria-label="Grammar explanation">📖</button>` : ""}</div>
     <div class="sbody" id="sb">${body}</div><div class="foot" id="sf"><div class="frow">${(SS.hist || []).length > 1 ? `<button class="sback" id="s-back" aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<div class="fmain">${footHtml}</div></div></div>`;
   const sbk = $("#s-back"); if (sbk) sbk.onclick = goBack;
+  const gt = $("#s-gtop"); if (gt) gt.onclick = showGramModal;
   $("#s-x").onclick = () => { const back = SS && SS.onDone; flush(); Cloud.push(); closeSession(); if (back) back(); };
 }
 function nextEx() {
@@ -1156,6 +1165,22 @@ function answerFoot(ok, e, detailHtml, sayId) {
   Audio_.tone(ok ? "ok" : "bad");
   if (!ok) { $("#sb").classList.add("shake"); }
 }
+function closeWordPop() { document.querySelectorAll(".wpop").forEach(x => x.remove()); document.querySelectorAll(".wd.on").forEach(x => x.classList.remove("on")); }
+document.addEventListener("click", e => {
+  const w = e.target.closest("#sess .wd");
+  const was = document.querySelector(".wd.on");
+  closeWordPop();
+  if (!w || w === was || e.target.closest("button, [data-say], .opt, .tile")) return;
+  w.classList.add("on");
+  const pop = document.createElement("div"); pop.className = "wpop";
+  pop.innerHTML = `<span class="ro">${w.dataset.ro}</span><b>${esc(w.dataset.gl)}</b>`;
+  document.body.appendChild(pop);
+  const r = w.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+  const top = r.top - ph - 8 >= 8 ? r.top - ph - 8 : r.bottom + 8;
+  pop.style.left = left + "px"; pop.style.top = top + "px";
+});
+addEventListener("scroll", closeWordPop, true);
 function showGramModal() {
   if (!SS || !SS.gram) return;
   const bg = document.createElement("div"); bg.className = "sheet-bg modal-bg";
@@ -1163,10 +1188,6 @@ function showGramModal() {
   document.body.appendChild(bg);
   $("#m-ok").onclick = () => bg.remove(); bg.onclick = e => { if (e.target === bg) bg.remove(); };
 }
-document.addEventListener("click", e => {
-  const g = e.target.closest(".sbody .te [class^='g-'], .foot .te [class^='g-']");
-  if (g && SS && SS.gram && !e.target.closest("[data-say]") && !e.target.closest(".tile") && !e.target.closest(".opt")) showGramModal();
-});
 function scoreEx(e, ok, srsId) {
   if (e.again) { if (ok) { SS.combo++; } else { SS.combo = 0; } return; }
   if (e.retry) { if (ok) SS.done++; }
