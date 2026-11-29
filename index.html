@@ -456,6 +456,23 @@ img.e3d{width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain;displ
 .topic .ic img.e3d{width:58px;height:58px}
 .topic .ic.prog::before{inset:-14px}
 .topic .lbl{background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:12px;padding:2px 8px}
+/* 進み具合：完了＝緑とチェック、いまここ＝オレンジ、まだ＝灰色でうすく */
+.topic.st-todo .ic{border-color:var(--line2)}
+.topic.st-todo .ic{filter:grayscale(.9);opacity:.55}
+.topic.st-todo .lbl{color:var(--sub)}
+.topic.st-done .ic{border-color:var(--ok)}
+.topic.st-cur .ic{border-color:var(--primary)}
+.topic:has(.here){margin-top:40px}
+.topic .ic{overflow:visible}
+.topic .ic.prog::before{-webkit-mask:radial-gradient(circle,transparent 48px,#000 49px);mask:radial-gradient(circle,transparent 48px,#000 49px);background:conic-gradient(var(--primary) var(--deg),var(--line) 0)}
+.topic .ic .okb{position:absolute;right:-10px;bottom:-8px;width:38px;height:38px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;border:3px solid var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.topic .ic .okb svg{width:20px;height:20px}
+.topic .ic .here{position:absolute;top:-44px;left:0;right:0;margin:0 auto;width:max-content;z-index:2;background:var(--primary);color:#fff;font-size:13px;font-weight:800;padding:3px 12px;border-radius:12px;white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+.topic .ic .here::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-bottom:0;border-top-color:var(--primary)}
+.topic .lbl .st{display:block;font-size:12px;font-weight:800;margin-top:2px}
+.topic.st-done .lbl .st{color:var(--ok-dark,var(--ok))}
+.topic.st-cur .lbl .st{color:var(--primary-dark,var(--primary))}
+@media (prefers-reduced-motion:reduce){.topic .ic .here{animation:none}}
 .resume{border:0;box-shadow:0 12px 30px rgba(40,50,90,.16);border-radius:24px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .resume .go{background:var(--primary);box-shadow:0 6px 14px color-mix(in srgb,var(--primary) 35%,transparent)}
 .resume .ic img.e3d,.uhead-ic img.e3d,.sheet-h .ic img.e3d{width:70%;height:70%}
@@ -881,9 +898,10 @@ function vHome(v) {
     while (row.length < n && i < units.length && units[i].group === group) row.push(units[i++]);
     h += `<div class="row">${row.map(u => {
       const [d, nn] = unitProgress(u); const deg = Math.round(d / nn * 360);
-      const cur = curU && u.id === curU.id;
-      return `<button class="topic" data-unit="${u.id}"><span class="ic ${d ? "prog" : ""} ${cur ? "cur" : ""}" style="--uc:${uColor(u)};--deg:${deg}deg">${u.emoji}${d === nn ? '<span class="crown">👑</span>' : ""}</span>
-        <span class="lbl"><small>Unit ${u.no}</small>${esc(u.title)}</span></button>`;
+      const cur = curU && u.id === curU.id, done = d === nn;
+      const st = done ? "done" : cur || d ? "cur" : "todo";
+      return `<button class="topic st-${st}" data-unit="${u.id}"><span class="ic ${d && !done ? "prog" : ""} ${cur ? "cur" : ""}" style="--deg:${deg}deg">${u.emoji}${done ? `<span class="okb">${I.check}</span>` : ""}${cur ? '<span class="here">Start here</span>' : ""}</span>
+        <span class="lbl"><small>Unit ${u.no}</small>${esc(u.title)}${done ? '<span class="st">Done</span>' : d ? `<span class="st">${d}/${nn} lessons</span>` : ""}</span></button>`;
     }).join("")}</div>`;
   }
   const nextL = C.levels.find(x => x.id === L.id + 1);
