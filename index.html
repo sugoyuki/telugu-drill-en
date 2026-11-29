@@ -688,10 +688,10 @@ function migrateIds(X) {
   for (const k in X.done || {}) { const t = map[k] || k; nd[t] = Math.max(nd[t] ?? 0, X.done[k]); }
   X.done = nd; X.idv = IDV;
 }
-/* 単語の紹介で見ただけの例文（一度も答えていない）は復習から外す */
+/* 単語帳の例文は復習に出さない（同じ文はレッスンの文として復習される） */
 function pruneSrs(X) {
   if (!C) return;
-  for (const id in X.srs) { const it = C.items[id], s = X.srs[id]; if (it && it.k === "ve" && (s[3] || 0) <= 1 && !(s[2] || 0)) { delete X.srs[id]; markSrs(id); } }
+  for (const id in X.srs) { const it = C.items[id], s = X.srs[id]; if (it && it.k === "ve") { delete X.srs[id]; markSrs(id); } }
 }
 function mergeInto(A, B) {
   if (!B) return;
@@ -950,7 +950,7 @@ function lessonIntro(lid) {
 
 function vReview(v) {
   const due = dueIds(), all = Object.keys(S.srs).length;
-  const missIds = Object.keys(S.miss).filter(id => C.items[id]).sort((a, b) => S.miss[b] - S.miss[a]);
+  const missIds = Object.keys(S.miss).filter(id => C.items[id] && C.items[id].k !== "ve").sort((a, b) => S.miss[b] - S.miss[a]);
   const strong = Object.values(S.srs).filter(s => s[0] >= 5).length;
   v.innerHTML = `<h1 class="vt">Review</h1>
     <div class="statrow"><div class="stat"><b>${due.length}</b><small>Due today</small></div><div class="stat"><b>${all}</b><small>Learning</small></div><div class="stat"><b>${strong}</b><small>Mastered</small></div></div>
@@ -1366,7 +1366,12 @@ function choiceEx(e, title, showTe, listenOnly) {
   };
 }
 
-function tilesOf(it) { return it.tiles ? it.tiles.map(t => ({ p: t[0], th: t[1], rh: t[2] })) : it.p.split(/\s+/).map(w => ({ p: w, th: esc(w), rh: "" })); }
+function tilesOf(it) {
+  if (it.tiles) return it.tiles.map(t => ({ p: t[0], th: t[1], rh: t[2] }));
+  // 単語ごとの区切りがない文（会話のセリフなど）：ローマ字も同じ数に分けて付ける
+  const ws = it.p.split(/\s+/), rs = String(it.rh || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim().split(/\s+/);
+  return ws.map((w, i) => ({ p: w, th: esc(w), rh: rs.length === ws.length ? `<span class="ro">${esc(rs[i])}</span>` : "" }));
+}
 function buildEx(e, listenOnly, title) {
   const it = item(e.id), tiles = tilesOf(it);
   const pool = (e.pool || []).filter(x => x !== e.id && item(x));
