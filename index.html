@@ -650,6 +650,7 @@ const Cloud = {
       if (snap.exists && snap.data().s) {
         const remote = JSON.parse(snap.data().s);
         mergeInto(S, remote);
+        pruneSrs(S);
       }
       saveLocal(); await this.push(true);
       this.status = "Saved";
@@ -686,6 +687,11 @@ function migrateIds(X) {
   const nd = {};
   for (const k in X.done || {}) { const t = map[k] || k; nd[t] = Math.max(nd[t] ?? 0, X.done[k]); }
   X.done = nd; X.idv = IDV;
+}
+/* 単語の紹介で見ただけの例文（一度も答えていない）は復習から外す */
+function pruneSrs(X) {
+  if (!C) return;
+  for (const id in X.srs) { const it = C.items[id], s = X.srs[id]; if (it && it.k === "ve" && (s[3] || 0) <= 1 && !(s[2] || 0)) { delete X.srs[id]; markSrs(id); } }
 }
 function mergeInto(A, B) {
   if (!B) return;
@@ -752,7 +758,8 @@ function distractJa(id, pool, n = 3) {
 function poolFor(id) {
   const it = item(id);
   const same = Object.keys(C.items).filter(k => { const x = C.items[k]; return x.k === it.k && x.ja && k[0] === id[0]; });
-  return same;
+  const known = same.filter(k => S.srs[k]);
+  return known.length >= 8 ? known : same;
 }
 let PMAP = null;
 function knownItem(id) {
@@ -1194,7 +1201,7 @@ function scoreEx(e, ok, srsId) {
   else { if (ok) { SS.right++; SS.done++; } else SS.wrong++; }
   if (ok) { SS.combo++; SS.best = Math.max(SS.best, SS.combo); SS.xp += 1 + (SS.combo >= 5 ? 1 : 0); }
   else { SS.combo = 0; SS.queue.push({ ...e, retry: true }); }
-  if (srsId) { if (S.srs[srsId] || SS.kind !== "lesson") grade(srsId, ok); else if (!ok) S.miss[srsId] = (S.miss[srsId] || 0) + 1; }
+  if (srsId) { if (S.srs[srsId]) grade(srsId, ok); else if (!ok && SS.kind === "lesson") S.miss[srsId] = (S.miss[srsId] || 0) + 1; }
   // 進捗バーを更新
   const bar = $(".sbar i"); if (bar) bar.style.width = Math.min(100, SS.done / SS.total * 100) + "%";
   const cb = $(".combo"); if (cb) cb.textContent = SS.combo >= 3 ? SS.combo + " in a row!" : "";
@@ -1210,7 +1217,7 @@ const RENDER_EX = {
       ${ex ? `<div class="exbox">${spkBtn(it.ex)}<div><span class="te">${ex.th}</span><br><span class="ro" style="font-size:12px">${ex.rh}</span><div style="font-size:14px">${esc(ex.ja)}</div></div></div>` : ""}
       <button class="slow" data-say="${e.id}" data-slow="1" aria-label="Slow">${I.turtle}</button></div>`,
       `<button class="btn" id="s-next">Got it</button>`);
-    autoSay(e.id); learn(e.id); if (it.ex) learn(it.ex);
+    autoSay(e.id); learn(e.id);
     $("#s-next").onclick = nextEx;
   },
   sintro(e) {
@@ -1498,7 +1505,7 @@ function emojify(root) {
 (async function boot() {
   loadLocal();
   loadEmoji();
-  try { await loadData(); migrateIds(S); S.idv = IDV; saveLocal(); } catch (e) { $("#app").innerHTML = `<div class="loading">Could not load the data. Please reload the page.</div>`; return; }
+  try { await loadData(); migrateIds(S); pruneSrs(S); S.idv = IDV; saveLocal(); } catch (e) { $("#app").innerHTML = `<div class="loading">Could not load the data. Please reload the page.</div>`; return; }
   render();
   connectStore();
   if (!Cloud.init() && window.FIREBASE_CONFIG) showLogin("No connection, so the app will run on this device only");

@@ -1,4 +1,4 @@
-const V = "tde-202611290002";
+const V = "tde-202611291157";
 const CORE = ["./", "index.html", "data/course.json", "data/emoji.json", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("tde-") && k !== V && k !== "tde-audio").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
